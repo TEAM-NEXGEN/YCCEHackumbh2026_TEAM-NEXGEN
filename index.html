@@ -65,3 +65,34 @@
       onclick="show('injection',document.querySelectorAll('.nav')[1])">
       💉 Start Virtual Injection
     </button>
+</div>
+  <p class="info">Click on any organelle to explore its function.</p>
+ </div>
+ <div class="panel">
+  <h2>Organelle Information</h2>
+  <h3 id="orgName" class="tag">Select an organelle</h3>
+  <p id="orgInfo" class="info">Information will appear here when you select a cell structure.</p>
+ </div>
+</div>
+</div>
+
+<div id="injection" class="page" hidden>
+ <div class="panel">
+  <h2>💉 Virtual Microinjection Simulator</h2>
+  <p class="info">Illustrative simulation of introducing a selected research marker into a virtual cell. This is not a real laboratory protocol.</p>
+  <label>Choose virtual marker</label>
+  <select id="marker">
+   <option>Fluorescent research marker</option>
+   <option>Inert tracer</option>
+   <option>Illustrative protein marker</option>
+  </select>
+  <label>Target region</label>
+  <select id="target">
+   <option>Cytoplasm</option>
+   <option>Cell nucleus</option>
+   <option>Illustrative cell compartment</option>
+  </select>
+  <button class="action" onclick="simulate('injection')">Run Virtual Experiment</button>
+  <div class="result" id="injectionResult">Experiment results will appear here.</div>
+ </div>
+</div>
