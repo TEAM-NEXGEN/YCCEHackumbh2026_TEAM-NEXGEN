@@ -200,3 +200,71 @@ function show(id,btn){
  document.getElementById('heading').innerText=titles[id][0];
  document.getElementById('description').innerText=titles[id][1];
 }
+function organ(name,info){
+ document.getElementById('orgName').innerText=name;
+ document.getElementById('orgInfo').innerText=info;
+}
+
+function record(title,result){
+ reports.unshift({title,result,date:new Date().toLocaleString()});
+ document.getElementById('reportList').innerHTML=
+ reports.map(r=>'<p><b>'+r.title+'</b><br>'+r.result+'<br><small>'+r.date+'</small></p><hr>').join('');
+}
+
+function simulate(type){
+ let result='',title='';
+
+ if(type==='injection'){
+ title='Virtual Microinjection';
+ result='Marker: '+marker.value+
+ '. Target: '+target.value+
+ '. The virtual model represents a successful marker-delivery event. No real biological experiment was performed.';
+ injectionResult.innerText=result;
+ }
+ if(type==='surgery'){
+ title='Cell Manipulation';
+ result='Model: '+manipulation.value+
+ '. The selected hypothetical change has been represented in the simulation. Real cellular outcomes require experimental validation.';
+ surgeryResult.innerText=result;
+ }
+ if(type==='drug'){
+ title='Drug Response Model';
+ result='Selected model: '+substance.value+
+ '. Illustrative response: cellular response variables are available for conceptual comparison. No clinical or real drug efficacy conclusion is provided.';
+ drugResult.innerText=result;
+ }
+ if(type==='dna'){
+ title='DNA Exploration';
+ result='Gene expression describes how information stored in DNA is used to produce functional RNA and proteins. This is a conceptual demonstration.';
+ dnaResult.innerText=result;
+ }
+  if(type==='division'){
+ title='Cell Division';
+ const stages={
+ Interphase:'Cell grows and duplicates its DNA.',
+ Prophase:'Chromosomes condense and the spindle begins to form.',
+ Metaphase:'Chromosomes align near the middle of the cell.',
+ Anaphase:'Sister chromatids separate.',
+ Telophase:'New nuclear envelopes form.',
+ Cytokinesis:'The cytoplasm divides into two daughter cells.'
+ };
+ result=stage.value+': '+stages[stage.value];
+ divisionResult.innerText=result;
+ }
+ record(title,result);
+}
+
+function downloadReport(){
+ let content='NEXGEN MED - VIRTUAL CELL LAB REPORT\n\n'+
+ reports.map(r=>r.title+'\n'+r.date+'\n'+r.result+'\n\n').join('');
+ let file=new Blob([content],{type:'text/plain'});
+ let a=document.createElement('a');
+ a.href=URL.createObjectURL(file);
+ a.download='Virtual_Cell_Research_Report.txt';
+ a.click();
+ URL.revokeObjectURL(a.href);
+}
+</script>
+<script type="module" src="cell3d.js"></script>
+</body>
+</html>
