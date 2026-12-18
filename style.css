@@ -1,1 +1,353 @@
+@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap');
 
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Poppins', sans-serif;
+    background: linear-gradient(135deg, #090d20, #171532, #101d38);
+    color: #ffffff;
+    min-height: 100vh;
+}
+
+/* HEADER */
+
+header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 20px 5%;
+    background: rgba(20, 25, 55, 0.85);
+    backdrop-filter: blur(15px);
+    border-bottom: 1px solid #7962b8;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+}
+
+.logo {
+    font-size: 25px;
+    font-weight: 800;
+    color: #c7a8ff;
+    letter-spacing: 2px;
+}
+
+/* MAIN LAYOUT */
+
+.layout {
+    display: grid;
+    grid-template-columns: 240px 1fr;
+    min-height: 90vh;
+}
+
+aside {
+    background: #11152d;
+    padding: 25px 15px;
+    border-right: 1px solid #403568;
+}
+
+aside h3 {
+    color: #c6aaff;
+    margin-bottom: 20px;
+}
+
+/* NAVIGATION */
+
+.nav {
+    width: 100%;
+    padding: 14px;
+    margin: 5px 0;
+    background: transparent;
+    border: none;
+    color: #c9c9e8;
+    border-radius: 12px;
+    text-align: left;
+    cursor: pointer;
+    transition: .3s;
+    font-family: inherit;
+}
+
+.nav:hover,
+.nav.active {
+    background: linear-gradient(90deg, #7957c9, #4269ba);
+    color: white;
+    box-shadow: 0 0 18px #8d6bff55;
+    transform: translateX(4px);
+}
+
+/* MAIN CONTENT */
+
+main {
+    padding: 35px;
+}
+
+h1 {
+    font-size: 34px;
+    color: #d6bdff;
+    margin-bottom: 12px;
+}
+
+.sub {
+    color: #aeb8d8;
+    margin-bottom: 25px;
+}
+
+/* HERO SECTION */
+
+.hero {
+    padding: 40px 20px;
+    text-align: center;
+    border-radius: 22px;
+    background: linear-gradient(120deg, #28204f, #203c70);
+    border: 1px solid #7663c5;
+    box-shadow: 0 10px 35px #6854d533;
+    margin-bottom: 25px;
+}
+
+.hero h1 {
+    color: #e1caff;
+    font-size: 36px;
+}
+
+.hero h2 {
+    color: #79dcff;
+    margin: 12px;
+}
+
+/* GLASS PANELS */
+
+.panel,
+.cell-container {
+    background: rgba(34, 39, 75, .75);
+    border: 1px solid #5b548f;
+    border-radius: 20px;
+    padding: 23px;
+    margin-bottom: 20px;
+    box-shadow: 0 8px 30px #0003;
+    backdrop-filter: blur(12px);
+}
+
+.panel h2 {
+    color: #cdb7ff;
+    margin-bottom: 15px;
+}
+
+/* CELL IMAGE */
+
+.cell-image {
+    width: 100%;
+    max-width: 650px;
+    display: block;
+    margin: auto;
+    border-radius: 18px;
+    filter: drop-shadow(0 0 20px #60aaff88);
+    transition: .4s;
+}
+
+.cell-image:hover {
+    transform: scale(1.03);
+    filter: drop-shadow(0 0 30px #b38aff);
+}
+
+/* BUTTONS */
+
+button.action,
+.cell-button {
+    padding: 13px 22px;
+    border: none;
+    border-radius: 12px;
+    background: linear-gradient(100deg, #9874e8, #4c9ce8);
+    color: white;
+    font-weight: 600;
+    cursor: pointer;
+    transition: .3s;
+    font-family: inherit;
+}
+
+button.action:hover,
+.cell-button:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 0 22px #9874e8;
+}
+
+/* INPUTS */
+
+select,
+input {
+    width: 100%;
+    padding: 13px;
+    border-radius: 10px;
+    background: #151a35;
+    border: 1px solid #6558a0;
+    color: white;
+    margin: 10px 0;
+    font-family: inherit;
+}
+
+label {
+    color: #cbbaff;
+}
+
+/* RESULTS */
+
+.result {
+    background: #121a35;
+    border-left: 4px solid #a98bff;
+    padding: 18px;
+    border-radius: 10px;
+    margin-top: 18px;
+    color: #d9ddf5;
+    line-height: 1.8;
+}
+
+/* DASHBOARD GRID */
+
+.dashboard {
+    display: grid;
+    grid-template-columns: 1.5fr 1fr;
+    gap: 20px;
+}
+
+/* FOOTER */
+
+footer {
+    padding: 25px;
+    text-align: center;
+    color: #9da7cb;
+    border-top: 1px solid #39365f;
+}
+
+/* ANIMATION */
+
+@keyframes glow {
+    0%, 100% {
+        box-shadow: 0 0 10px #8b6bff33;
+    }
+    50% {
+        box-shadow: 0 0 25px #8b6bff88;
+    }
+}
+
+.cell-container {
+    animation: glow 4s infinite;
+}
+
+/* MOBILE RESPONSIVE */
+
+@media(max-width: 800px) {
+    .layout {
+        grid-template-columns: 1fr;
+    }
+
+    aside {
+        display: flex;
+        overflow-x: auto;
+        padding: 10px;
+    }
+  
+    aside h3 {
+        display: none;
+    }
+
+    .nav {
+        white-space: nowrap;
+        width: auto;
+    }
+
+    .dashboard {
+        grid-template-columns: 1fr;
+    }
+
+    main {
+        padding: 18px;
+    }
+
+    .hero h1 {
+        font-size: 26px;
+    }
+}
+
+
+/* 3D VIRTUAL CELL VIEWPORT & CONTROLS */
+.cell3d-shell {
+    background: #F3F4F6;
+    border: 1px solid #C4B5FD;
+    color: #374151;
+}
+
+.cell3d-viewport {
+    position: relative;
+    width: 100%;
+    height: 480px;
+    border-radius: 16px;
+    overflow: hidden;
+    background: #F3F4F6;
+    border: 1px solid #E5E7EB;
+    margin-bottom: 14px;
+}
+
+.cell3d-tooltip {
+    position: absolute;
+    pointer-events: none;
+    background: rgba(55, 65, 81, 0.92);
+    color: #F3F4F6;
+    padding: 6px 12px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 500;
+    border: 1px solid #C4B5FD;
+    box-shadow: 0 4px 12px rgba(109, 40, 217, 0.18);
+    z-index: 10;
+}
+
+.gene-legend {
+    position: absolute;
+    bottom: 12px;
+    left: 12px;
+    background: rgba(243, 244, 246, 0.92);
+    color: #374151;
+    padding: 8px 12px;
+    border-radius: 10px;
+    border: 1px solid #8B5CF6;
+    font-size: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    z-index: 9;
+}
+
+.cell3d-controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 14px;
+}
+
+.ctrl-btn {
+    padding: 8px 14px;
+    border-radius: 10px;
+    border: 1px solid #C4B5FD;
+    background: #FFFFFF;
+    color: #374151;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.ctrl-btn:hover,
+.ctrl-btn.active {
+    background: #6D28D9;
+    color: #FFFFFF;
+    border-color: #6D28D9;
+}
+
+.cell3d-shell .cell-caption {
+    color: #374151;
+    margin-bottom: 12px;
+    font-size: 14px;
+}
