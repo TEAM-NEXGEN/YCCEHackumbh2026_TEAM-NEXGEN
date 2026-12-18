@@ -29,7 +29,7 @@
  <button class="nav" onclick="show('reports',this)">📊 Research Reports</button>
 </aside>
 
- <main>
+<main>
 <h1 id="heading">Virtual Cell Explorer</h1>
 <p class="sub" id="description">Explore the internal structure of a virtual animal cell.</p>
 
@@ -46,7 +46,8 @@
         <span>TP53 (0.88) • ATP5A1 (0.92) • GAPDH (0.76) • MYC (0.64)</span>
       </div>
     </div>
-<div class="cell3d-controls">
+
+    <div class="cell3d-controls">
       <button type="button" id="btn-pause-3d" class="ctrl-btn">⏸ Pause</button>
       <button type="button" id="btn-reset-3d" class="ctrl-btn">↺ Reset</button>
       <button type="button" id="btn-cross-section" class="ctrl-btn">✂️ Cross-Section</button>
@@ -65,7 +66,7 @@
       onclick="show('injection',document.querySelectorAll('.nav')[1])">
       💉 Start Virtual Injection
     </button>
-</div>
+  </div>
   <p class="info">Click on any organelle to explore its function.</p>
  </div>
  <div class="panel">
@@ -96,6 +97,22 @@
   <div class="result" id="injectionResult">Experiment results will appear here.</div>
  </div>
 </div>
+
+<div id="surgery" class="page" hidden>
+ <div class="panel">
+  <h2>Cell Manipulation Simulator</h2>
+  <p class="info">Explore hypothetical changes to cell structures in a controlled digital model.</p>
+  <select id="manipulation">
+   <option>Observe membrane changes</option>
+   <option>Model organelle removal</option>
+   <option>Model cell stress</option>
+   <option>Model cellular recovery</option>
+  </select>
+  <button class="action" onclick="simulate('surgery')">Run Simulation</button>
+  <div class="result" id="surgeryResult">Simulation waiting...</div>
+ </div>
+</div>
+
 <div id="drug" class="page" hidden>
  <div class="panel">
   <h2>Drug Response Model</h2>
@@ -120,6 +137,7 @@
   <div class="result">Digital zoom demonstration. This does not increase actual microscopy resolution.</div>
  </div>
 </div>
+
 <div id="dna" class="page" hidden>
  <div class="panel">
   <h2>DNA Laboratory</h2>
@@ -145,4 +163,16 @@
   <button class="action" onclick="simulate('division')">View Stage</button>
   <div class="result" id="divisionResult">Select a stage to learn more.</div>
  </div>
+</div>
+
+<div id="reports" class="page" hidden>
+ <div class="panel">
+  <h2>Research Experiment Reports</h2>
+  <p class="info">Your simulation results will be collected here.</p>
+  <div id="reportList" class="result">No experiments performed yet.</div>
+  <button class="action" onclick="downloadReport()">Export Research Report</button>
+ </div>
+</div>
+
+</main>
 </div>
