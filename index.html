@@ -96,3 +96,27 @@
   <div class="result" id="injectionResult">Experiment results will appear here.</div>
  </div>
 </div>
+<div id="drug" class="page" hidden>
+ <div class="panel">
+  <h2>Drug Response Model</h2>
+  <p class="info">Compare hypothetical responses in a virtual cell. These outputs are illustrative, not predictions of actual drug safety or efficacy.</p>
+  <select id="substance">
+   <option>Test Compound A</option>
+   <option>Test Compound B</option>
+   <option>Control / no treatment</option>
+  </select>
+  <button class="action" onclick="simulate('drug')">Compare Response</button>
+  <div class="result" id="drugResult">Select a model and run the simulation.</div>
+ </div>
+</div>
+
+<div id="microscope" class="page" hidden>
+ <div class="panel">
+  <h2>Virtual Microscope</h2>
+  <p class="info">Use the zoom control to inspect the illustrative cell model.</p>
+  <label>Zoom level</label>
+  <input type="range" min="1" max="3" value="1" id="zoom" oninput="document.getElementById('zoomValue').innerText=this.value+'x';document.querySelector('.cell').style.transform='scale('+this.value+')'">
+  <p class="tag" id="zoomValue">1x</p>
+  <div class="result">Digital zoom demonstration. This does not increase actual microscopy resolution.</div>
+ </div>
+</div>
