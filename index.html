@@ -120,3 +120,29 @@
   <div class="result">Digital zoom demonstration. This does not increase actual microscopy resolution.</div>
  </div>
 </div>
+<div id="dna" class="page" hidden>
+ <div class="panel">
+  <h2>DNA Laboratory</h2>
+  <div id="dna">A T G C<br> T A C G<br>A T G C</div>
+  <p class="info">Explore the basics of DNA and genetic information.</p>
+  <button class="action" onclick="simulate('dna')">Explore Gene Expression</button>
+  <div class="result" id="dnaResult">Ready to explore.</div>
+ </div>
+</div>
+
+<div id="division" class="page" hidden>
+ <div class="panel">
+  <h2>Cell Division Simulator</h2>
+  <p class="info">Explore the stages of mitosis.</p>
+  <select id="stage">
+   <option>Interphase</option>
+   <option>Prophase</option>
+   <option>Metaphase</option>
+   <option>Anaphase</option>
+   <option>Telophase</option>
+   <option>Cytokinesis</option>
+  </select>
+  <button class="action" onclick="simulate('division')">View Stage</button>
+  <div class="result" id="divisionResult">Select a stage to learn more.</div>
+ </div>
+</div>
