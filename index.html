@@ -46,3 +46,22 @@
         <span>TP53 (0.88) • ATP5A1 (0.92) • GAPDH (0.76) • MYC (0.64)</span>
       </div>
     </div>
+<div class="cell3d-controls">
+      <button type="button" id="btn-pause-3d" class="ctrl-btn">⏸ Pause</button>
+      <button type="button" id="btn-reset-3d" class="ctrl-btn">↺ Reset</button>
+      <button type="button" id="btn-cross-section" class="ctrl-btn">✂️ Cross-Section</button>
+      <button type="button" id="btn-gene-layer" class="ctrl-btn">🧬 Gene Expression</button>
+      <button type="button" id="btn-labels-3d" class="ctrl-btn active">🏷️ Labels</button>
+      <button type="button" id="btn-zoom-in" class="ctrl-btn">＋ Zoom In</button>
+      <button type="button" id="btn-zoom-out" class="ctrl-btn">－ Zoom Out</button>
+    </div>
+
+    <p class="cell-caption">
+      Drag to rotate • Scroll to zoom • Hover &amp; click any organelle to inspect.
+      <br><small>Educational visual representation — not a scientifically validated whole-cell simulation.</small>
+    </p>
+
+    <button class="cell-button"
+      onclick="show('injection',document.querySelectorAll('.nav')[1])">
+      💉 Start Virtual Injection
+    </button>
