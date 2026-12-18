@@ -176,3 +176,27 @@
 
 </main>
 </div>
+ <footer>NEXGEN MED • Virtual Cell Research Environment • Educational Prototype</footer>
+
+<script>
+let reports=[];
+
+function show(id,btn){
+ document.querySelectorAll('.page').forEach(p=>p.hidden=true);
+ document.getElementById(id).hidden=false;
+ document.querySelectorAll('.nav').forEach(b=>b.classList.remove('active'));
+ btn.classList.add('active');
+
+ const titles={
+ explorer:['Virtual Cell Explorer','Explore cell structures and organelles.'],
+ injection:['Virtual Injection','Simulate a virtual marker experiment.'],
+ surgery:['Cell Manipulation','Explore hypothetical cell changes.'],
+ drug:['Drug Testing','Compare illustrative cellular responses.'],
+ microscope:['Virtual Microscope','Inspect the virtual cell.'],
+ dna:['DNA Laboratory','Explore genetic information.'],
+ division:['Cell Division','Explore mitosis.'],
+ reports:['Research Reports','View and export experiment records.']
+ };
+ document.getElementById('heading').innerText=titles[id][0];
+ document.getElementById('description').innerText=titles[id][1];
+}
