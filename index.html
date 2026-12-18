@@ -28,3 +28,21 @@
  <button class="nav" onclick="show('division',this)">🦠 Cell Division</button>
  <button class="nav" onclick="show('reports',this)">📊 Research Reports</button>
 </aside>
+
+ <main>
+<h1 id="heading">Virtual Cell Explorer</h1>
+<p class="sub" id="description">Explore the internal structure of a virtual animal cell.</p>
+
+<div id="explorer" class="page">
+<div class="dashboard">
+ <div class="panel">
+  <h2>The Virtual Cell: Flight Simulator for Living Cells</h2>
+  <div class="cell-container cell3d-shell">
+    <div id="cell3d-canvas-wrap" class="cell3d-viewport">
+      <div id="cell3d-labels" class="cell3d-labels"></div>
+      <div id="cell3d-tooltip" class="cell3d-tooltip" hidden></div>
+      <div id="gene-layer-legend" class="gene-legend" hidden>
+        <strong>Gene Expression Layer (Illustrative Data)</strong>
+        <span>TP53 (0.88) • ATP5A1 (0.92) • GAPDH (0.76) • MYC (0.64)</span>
+      </div>
+    </div>
