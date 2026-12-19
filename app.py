@@ -1387,39 +1387,19 @@ class CellVerseServer(CellVerseServer):
 
 
         super().do_GET()
+
 if __name__ == "__main__":
+    import os
 
     initialise_database()
 
+    port = int(os.environ.get("PORT", 8000))
+    host = "0.0.0.0" if "PORT" in os.environ else "127.0.0.1"
+
     server = ThreadingHTTPServer(
-
-     ("0.0.0.0" if "PORT" in os.environ else "127.0.0.1", PORT)
-
+        (host, port),
         CellVerseServer
-
     )
 
-    print("-------------------------------------")
-
-    print("CellVerse Virtual Cell Laboratory")
-
-    print("Server is running successfully!")
-
-    print("Open: http://127.0.0.1:8000")
-
-    print("-------------------------------------")
-
-
-    try:
-
-        server.serve_forever()
-
-
-    except KeyboardInterrupt:
-
-        print("\nCellVerse server stopped.")
-
-
-    finally:
-
-        server.server_close()
+    print(f"CellVerse running on port {port}")
+    server.serve_forever()
