@@ -1,0 +1,765 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CellVerse | Virtual Cell Laboratory</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="script.js" defer></script>
+</head>
+
+<body>
+
+    <!-- Sidebar -->
+    <aside class="sidebar" id="sidebar">
+
+        <div class="logo">
+            <span class="logo-icon">◉</span>
+            <div>
+                <h2>CellVerse</h2>
+                <small>Virtual Research Laboratory</small>
+            </div>
+        </div>
+
+        <p class="menu-title">WORKSPACE</p>
+
+        <nav>
+            <button class="nav-btn active"
+                data-page="dashboard">▦ Dashboard</button>
+
+            <button class="nav-btn"
+                data-page="library">◉ Cell Library</button>
+
+            <button class="nav-btn"
+                data-page="explorer">◎ Virtual Cell</button>
+
+            <button class="nav-btn"
+                data-page="comparison">◫ Cell Comparison</button>
+
+            <button class="nav-btn"
+                data-page="simulation">▷ Simulation Lab</button>
+
+            <button class="nav-btn"
+                data-page="research">✎ Research Workspace</button>
+
+            <button class="nav-btn"
+                data-page="analytics">▥ Analytics & Reports</button>
+                <button class="nav-btn" data-page="mlLab">
+    ◉ AI/ML Prediction Lab
+</button>
+            <button class="nav-btn"
+                data-page="geneAnimation">▶ Gene Animation</button>
+        </nav>
+
+        <p class="menu-title">PREFERENCES</p>
+
+        <nav>
+            <button class="nav-btn"
+                data-page="settings">⚙ Settings</button>
+
+            <button class="nav-btn"
+                data-page="help">? Help Centre</button>
+        </nav>
+
+        <div class="sidebar-footer">
+            <span class="status-dot"></span>
+            Educational Laboratory
+        </div>
+
+    </aside>
+ 
+    <!-- Main Website -->
+    <main class="main-content">
+
+        <!-- Navbar -->
+        <header class="navbar">
+
+            <button class="icon-btn" id="menuToggle">
+                ☰
+            </button>
+
+            <h3 id="pageHeading">Dashboard</h3>
+
+            <div class="search-box">
+                <input type="search" id="globalSearch"
+                    placeholder="Search cell models...">
+            </div>
+
+            <button class="icon-btn" id="themeToggle">
+                ☾
+            </button>
+
+        </header>
+
+        <!-- DASHBOARD -->
+        <section class="page active-page" id="dashboard">
+
+            <div class="hero">
+
+                <div class="hero-content">
+                    <span class="tag">VIRTUAL CELL RESEARCH</span>
+
+                    <h1>Discover the World Within a Cell.</h1>
+
+                    <p>
+                        Explore cancerous and non-cancerous cells
+                        through interactive visualisation, cell
+                        comparison and educational simulations.
+                    </p>
+
+                    <div class="button-group">
+                        <button onclick="showPage('explorer')">
+                            Explore Virtual Cell
+                        </button>
+                        <button class="secondary-btn"
+                            onclick="showPage('comparison')">
+                            Compare Cells
+                        </button>
+                    </div>
+                </div>
+
+                <div class="hero-cells">
+                    <div>
+                        <div class="mini-cell teal-cell">
+                            <div class="mini-nucleus"></div>
+                        </div>
+                        <strong>K-562</strong>
+                    </div>
+
+                    <div>
+                        <div class="mini-cell lavender-cell">
+                            <div class="mini-nucleus"></div>
+                        </div>
+                        <strong>RPE-1</strong>
+                    </div>
+                </div>
+
+            </div>
+
+            <div class="stats-grid">
+
+                <article class="stat-card">
+                    <h3>Total Cell Models</h3>
+                    <h1 id="totalCells">0</h1>
+                </article>
+
+                <article class="stat-card teal-card">
+                    <h3>Cancerous Models</h3>
+                    <h1 id="cancerCount">0</h1>
+                </article>
+
+                <article class="stat-card lavender-card">
+                    <h3>Other Cell Models</h3>
+                    <h1 id="normalCount">0</h1>
+                </article>
+
+                <article class="stat-card pink-card">
+                    <h3>Saved Observations</h3>
+                    <h1 id="notesCount">0</h1>
+                </article>
+
+            </div>
+
+            <h2>Featured Cell Models</h2>
+
+            <div class="cell-grid" id="featuredCells"></div>
+
+        </section>
+
+        <!-- CELL LIBRARY -->
+        <section class="page" id="library">
+
+            <h1>Cell Library</h1>
+            <p>Explore different human cell models.</p>
+
+            <div class="filter-bar">
+
+                <input type="search" id="cellSearch"
+                    placeholder="Search by name or tissue">
+
+                <select id="cellFilter">
+                    <option value="all">All Cells</option>
+                    <option value="cancer">Cancerous</option>
+                    <option value="normal">Non-tumour-derived</option>
+                    <option value="transformed">Transformed</option>
+                </select>
+
+                <label>
+                    <input type="checkbox" id="favoritesOnly">
+                    Favourites Only
+                </label>
+
+            </div>
+
+            <div class="cell-grid" id="cellLibrary"></div>
+
+        </section>
+
+        <!-- VIRTUAL CELL -->
+        <section class="page" id="explorer">
+
+            <h1>Interactive Virtual Cell</h1>
+
+            <div class="filter-bar">
+                <select id="selectedCell"></select>
+            </div>
+
+            <div class="two-column">
+
+                <div class="panel">
+
+                    <h2 id="modelTitle">Cell Structure</h2>
+
+                    <div class="cell-stage">
+
+                        <div class="virtual-cell" id="virtualCell">
+
+                            <button class="organelle nucleus"
+                                onclick="inspectOrganelle('nucleus')">
+                                Nucleus
+                            </button>
+
+                            <button class="organelle mitochondria"
+                                onclick="inspectOrganelle('mitochondria')">
+                                Mitochondria
+                            </button>
+
+                            <button class="organelle golgi"
+                                onclick="inspectOrganelle('golgi')">
+                                Golgi
+                            </button>
+
+                            <button class="organelle er"
+                                onclick="inspectOrganelle('er')">
+                                ER
+                            </button>
+
+                            <button class="organelle lysosome"
+                                onclick="inspectOrganelle('lysosome')">
+                                Lysosome
+                            </button>
+
+                            <button class="organelle ribosome"
+                                onclick="inspectOrganelle('ribosome')">
+                                Ribosome
+                            </button>
+
+                            <button class="organelle membrane"
+                                onclick="inspectOrganelle('membrane')">
+                                Membrane
+                            </button>
+
+                        </div>
+
+                    </div>
+
+                    <div class="button-group">
+
+                        <button onclick="changeZoom(0.1)">
+                            + Zoom
+                        </button>
+
+                        <button onclick="changeZoom(-0.1)">
+                            − Zoom
+                        </button>
+
+                        <button onclick="resetZoom()">
+                            Reset
+                        </button>
+
+                        <button onclick="toggleAnimation()">
+                            Play / Pause
+                        </button>
+
+                    </div>
+
+                    <p class="small-text">
+                        Simplified educational cell diagram,
+                        not a microscopic image.
+                    </p>
+
+                </div>
+
+                <div class="panel">
+
+                    <h2>Organelle Information</h2>
+
+                    <div class="info-box" id="organelleInfo">
+                        Select any organelle to learn about it.
+                    </div>
+
+                    <h2>Cell Model Information</h2>
+
+                    <div id="modelInfo"></div>
+
+                </div>
+
+            </div>
+
+        </section>
+
+        <!-- COMPARISON -->
+        <section class="page" id="comparison">
+
+            <h1>Cell Comparison</h1>
+
+            <div class="two-column">
+
+                <div class="panel">
+                    <h2>Cell A</h2>
+                    <select id="compareA"></select>
+                    <div id="compareInfoA"></div>
+                </div>
+
+                <div class="panel">
+                    <h2>Cell B</h2>
+                    <select id="compareB"></select>
+                    <div id="compareInfoB"></div>
+                </div>
+
+            </div>
+
+            <div class="panel comparison-panel">
+
+                <h2>Biological Characteristics</h2>
+
+                <div class="table-wrapper">
+                    <table id="comparisonTable"></table>
+                </div>
+
+            </div>
+
+        </section>
+
+        <!-- SIMULATION -->
+        <section class="page" id="simulation">
+
+            <h1>Cell Cycle Simulation</h1>
+
+            <p>
+                Understand the conceptual stages of cellular division.
+            </p>
+
+            <div class="two-column">
+
+                <div class="panel">
+
+                    <h2 id="phaseTitle">G1 Phase</h2>
+
+                    <div class="simulation-stage">
+
+                        <div id="simulationCells">
+                            <div class="mini-cell teal-cell">
+                                <div class="mini-nucleus"></div>
+                            </div>
+                        </div>
+
+                    </div>
+
+                    <div class="progress-bar">
+                        <div id="progress"></div>
+                    </div>
+
+                    <div class="button-group">
+
+                        <button onclick="startSimulation()">▶ Start</button>
+                        <button onclick="stopSimulation()">Ⅱ Pause</button>
+                        <button onclick="previousPhase()">Previous</button>
+                        <button onclick="nextPhase()">Next</button>
+                        <button onclick="resetSimulation()">Reset</button>
+
+                    </div>
+
+                    <label>
+                        Animation Speed
+
+                        <select id="simulationSpeed">
+                            <option value="4000">Slow</option>
+                            <option value="2500" selected>Normal</option>
+                            <option value="1200">Fast</option>
+                        </select>
+                    </label>
+
+                </div>
+
+                <div class="panel">
+
+                    <h2>Cell Cycle Stages</h2>
+
+                    <div class="phase-list">
+
+                        <button onclick="setPhase(0)">G1 — Growth</button>
+                        <button onclick="setPhase(1)">S — DNA Synthesis</button>
+                        <button onclick="setPhase(2)">G2 — Preparation</button>
+                        <button onclick="setPhase(3)">M — Division</button>
+
+                    </div>
+
+                    <div class="info-box" id="phaseInfo"></div>
+
+                    <p class="small-text">
+                        Animation speed is illustrative and is not
+                        a measurement of actual biological time.
+                    </p>
+
+                </div>
+
+            </div>
+
+        </section>
+
+        <!-- RESEARCH WORKSPACE -->
+        <section class="page" id="research">
+
+            <h1>Research Workspace</h1>
+
+            <div class="two-column">
+
+                <form class="panel" id="researchForm">
+
+                    <h2>New Observation</h2>
+
+                    <label>Cell Model</label>
+                    <select id="researchCell"></select>
+
+                    <label>Observation Title</label>
+                    <input id="noteTitle" maxlength="100"
+                        placeholder="Enter title" required>
+
+                    <label>Research Notes</label>
+
+                    <textarea id="noteText" rows="7"
+                        maxlength="5000"
+                        placeholder="Write your observations..."
+                        required></textarea>
+
+                    <button type="submit">
+                        Save Observation
+                    </button>
+
+                </form>
+
+                <div class="panel">
+
+                    <h2>Saved Observations</h2>
+
+                    <div id="savedNotes"></div>
+
+                    <button onclick="downloadReport()">
+                        Download Report
+                    </button>
+
+                </div>
+
+            </div>
+
+        </section>
+
+        <!-- ANALYTICS -->
+        <section class="page" id="analytics">
+
+            <h1>Analytics & Reports</h1>
+
+            <p>Overview of catalogue data and saved observations.</p>
+
+            <div class="two-column">
+
+                <div class="panel">
+
+                    <h2>Cell Distribution</h2>
+
+                    <div id="analyticsChart"></div>
+
+                </div>
+
+                <div class="panel">
+
+                    <h2>Research Activity</h2>
+
+                    <div id="activityChart"></div>
+
+                </div>
+
+            </div>
+
+            <div class="panel">
+
+                <h2>Export Data</h2>
+
+                <div class="button-group">
+
+                    <button onclick="exportCells()">
+                        Download Cell Data
+                    </button>
+
+                    <button onclick="downloadReport()">
+                        Download Observations
+                    </button>
+
+                </div>
+
+            </div>
+
+        </section>
+
+        <!-- SETTINGS -->
+        <section class="page" id="settings">
+
+            <h1>Settings</h1>
+
+            <div class="panel">
+
+                <div class="setting-row">
+                    <div>
+                        <h3>Dark Mode</h3>
+                        <p>Change website appearance.</p>
+                    </div>
+
+                    <input type="checkbox" id="darkMode">
+                </div>
+
+                <div class="setting-row">
+
+                    <div>
+                        <h3>Animations</h3>
+                        <p>Enable virtual cell animations.</p>
+                    </div>
+
+                    <input type="checkbox" id="animationSetting" checked>
+                </div>
+
+                <div class="setting-row">
+
+                    <div>
+                        <h3>Font Size</h3>
+                        <p>Adjust website text size.</p>
+                    </div>
+
+                    <select id="fontSize">
+                        <option value="14">Small</option>
+                        <option value="16" selected>Normal</option>
+                        <option value="18">Large</option>
+                    </select>
+
+                </div>
+
+                <button onclick="resetSettings()">
+                    Restore Default Settings
+                </button>
+
+            </div>
+
+        </section>
+
+        <!-- HELP CENTRE -->
+        <section class="page" id="help">
+
+            <h1>Help Centre</h1>
+
+            <div class="panel">
+
+                <h2>Frequently Asked Questions</h2>
+
+                <details>
+                    <summary>What is a virtual cell?</summary>
+
+                    <p>
+                        A virtual cell is a computational
+                        representation of a biological cell.
+                    </p>
+                </details>
+
+                <details>
+                    <summary>What are cancerous cells?</summary>
+
+                    <p>
+                        Cancerous cells have biological
+                        alterations that may allow uncontrolled
+                        growth and division.
+                    </p>
+                </details>
+
+                <details>
+                    <summary>Can this replace animal experiments?</summary>
+
+                    <p>
+                        This educational prototype cannot replace
+                        animal experiments. Scientific models
+                        require experimental validation and
+                        expert evaluation.
+                    </p>
+                </details>
+
+                <details>
+                    <summary>Are the simulations real predictions?</summary>
+
+                    <p>
+                        No. They are conceptual educational
+                        visualisations, not drug-response or
+                        clinical prediction models.
+                    </p>
+                </details>
+
+                <details>
+                    <summary>Where can I learn more?</summary>
+
+                    <p>
+                        Visit
+                        <a href="https://www.cellosaurus.org/"
+                            target="_blank" rel="noopener">
+                            Cellosaurus
+                        </a>
+                        for scientific cell-line information.
+                    </p>
+
+                </details>
+
+            </div>
+
+            <div class="panel">
+
+                <h2>Biology Glossary</h2>
+
+                <p><b>DNA:</b> Genetic information inside cells.</p>
+
+                <p><b>ATP:</b> An important cellular energy carrier.</p>
+
+                <p><b>Organelle:</b> A specialised cellular structure.</p>
+
+                <p><b>Mitosis:</b> Division of the cell nucleus.</p>
+
+                <p>
+                    <b>Immortalised cell:</b> A laboratory cell model
+                    capable of dividing beyond its usual lifespan.
+                </p>
+
+            </div>
+
+        </section>
+
+        <footer>
+            CellVerse © Virtual Cell Laboratory |
+            Educational Research Prototype
+        </footer>
+     <section class="page" id="mlLab">
+
+    <h1>AI/ML Prediction Lab</h1>
+
+    <p>
+        Explore the results of the trained CellVerse
+        expression-profile classifier.
+    </p>
+
+    <button onclick="cvLoadML()">
+        Refresh Model Results
+    </button>
+
+    <div id="mlStatus"></div>
+
+    <div class="cv-ml-stats" id="mlStats"></div>
+
+    <div class="panel">
+
+        <h2>Dataset and Model Information</h2>
+
+        <div id="mlDatasetInfo"></div>
+
+    </div>
+
+    <div class="panel">
+
+        <h2>Cell Source Prediction</h2>
+
+        <label>Select a held-out sample</label>
+
+        <select id="mlSample"></select>
+
+        <button onclick="cvShowPrediction()">
+            Show Prediction
+        </button>
+
+        <div id="mlPrediction"></div>
+
+        <p class="small-text">
+            These are saved predictions on unseen test records,
+            not clinical diagnoses or live biological simulations.
+        </p>
+
+    </div>
+
+    <div class="panel">
+
+        <h2>Active Learning Evaluation</h2>
+
+        <div id="mlActiveChart"></div>
+
+    </div>
+
+    <div class="panel">
+
+        <h2>Confusion Matrix</h2>
+
+        <div class="table-wrapper">
+
+            <table id="mlConfusion"></table>
+
+        </div>
+
+    </div>
+
+    <div class="panel">
+
+        <h2>Model Limitations</h2>
+
+        <p id="mlLimitations"></p>
+
+    </div>
+
+</section>
+
+        <section class="page" id="geneAnimation">
+            <div class="gene-anim-wrapper">
+                <div class="gene-anim-header">
+                    <h1>Gene Knockdown Animation</h1>
+                    <span class="gene-anim-badge">Illustrative Visualization — Not a Validated Experimental Prediction</span>
+                </div>
+
+                <div class="gene-anim-card">
+                    <div class="gene-anim-video-box" id="geneAnimVideoBox">
+                        <video id="geneAnimVideo" autoplay muted loop playsinline>
+                            <source src="assets/videos/cell-animation.mp4" type="video/mp4">
+                            Your browser does not support HTML5 video.
+                        </video>
+                    </div>
+
+                    <div class="gene-anim-controls">
+                        <button type="button" class="gene-anim-btn" id="geneAnimPlayBtn">Play</button>
+                        <button type="button" class="gene-anim-btn" id="geneAnimPauseBtn">Pause</button>
+                        <button type="button" class="gene-anim-btn" id="geneAnimReplayBtn">Replay</button>
+                        <button type="button" class="gene-anim-btn" id="geneAnimFullscreenBtn">Fullscreen</button>
+                    </div>
+                </div>
+
+                <div class="gene-anim-info">
+                    <h2>How CRISPRi Affects Other Genes</h2>
+                    <p>
+                        CRISPR interference (CRISPRi) uses a catalytically inactive Cas9 protein (dCas9) guided by a single-guide RNA (sgRNA) to bind a target gene's promoter and block its transcription without cutting DNA.
+                        Because genes operate in interconnected regulatory networks, suppressing one target gene can trigger downstream ripple effects—causing some genes to increase in expression, others to decrease, and many to remain unchanged.
+                    </p>
+                    <p class="gene-anim-disclaimer">
+                        <strong>Note:</strong> This animation is an <em>illustrative visualization</em> designed to explain the concept of CRISPRi gene knockdown and network ripple effects, not a validated experimental prediction.
+                    </p>
+                </div>
+
+                <div class="gene-anim-nav-row">
+                    <button type="button" class="gene-anim-btn" id="geneAnimPrevBtn">← Previous</button>
+                    <button type="button" class="gene-anim-btn" id="geneAnimNextBtn">Next →</button>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <div id="toast" role="status"></div>
+
+</body>
+</html>

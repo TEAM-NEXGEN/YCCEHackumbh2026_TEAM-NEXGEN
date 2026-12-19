@@ -1,0 +1,1682 @@
+CELLVERSE — COMPLETE SOURCE CODE
+
+Copy each section into the named file. Do not copy the separator or FILE: line.
+Keep the project in a new folder. Copy your two original .h5ad files into datasets/.
+The animation and poster are binary assets, provided separately and inside the ZIP.
+
+==========================================================================
+FILE: index.html
+==========================================================================
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1.0">
+  <meta name="description" content="Explore human cell models through an interactive educational virtual cell laboratory.">
+  <title>CellVerse | Virtual Cell Lab</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="script.js" defer></script>
+  <script src="research.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <aside class="sidebar" id="sidebar">
+    <a class="brand" href="#dashboard"><span class="brand-mark">◉</span><span>CellVerse<small>VIRTUAL CELL LAB</small></span></a>
+    <div class="nav-group">WORKSPACE</div>
+    <nav aria-label="Main navigation">
+      <a href="#dashboard" data-page="dashboard"><span>▧</span> Dashboard</a>
+      <a href="#library" data-page="library"><span>▤</span> Cell library</a>
+      <a href="#viewer" data-page="viewer"><span>◉</span> Cell explorer</a>
+      <a href="#compare" data-page="compare"><span>◫</span> Compare cells</a>
+      <a href="#simulation" data-page="simulation"><span>▷</span> Cell cycle lab</a>
+      <a href="#crispri" data-page="crispri"><span>◎</span> CRISPRi Simulation Lab</a>
+      <a href="#ml" data-page="ml"><span>▥</span> AI/ML Prediction Lab</a>
+      <a href="#notes" data-page="notes"><span>✎</span> Research notes</a>
+      <a href="#analytics" data-page="analytics"><span>▥</span> Analytics & reports</a>
+    </nav>
+    <div class="nav-group">PREFERENCES</div>
+    <nav aria-label="Preferences">
+      <a href="#settings" data-page="settings"><span>⚙</span> Settings</a>
+      <a href="#help" data-page="help"><span>?</span> Help & glossary</a>
+    </nav>
+    <div class="sidebar-footer"><i class="status-dot"></i><span>Educational prototype<br><small>Local workspace</small></span></div>
+  </aside>
+
+  <div class="shell">
+    <header class="topbar">
+      <button id="menuBtn" class="icon-button menu-button" aria-label="Toggle menu" aria-expanded="false">☰</button>
+      <div class="breadcrumb">Workspace <span>/</span> <b id="crumb">Dashboard</b></div>
+      <form id="globalSearch" role="search"><input id="globalInput" aria-label="Search cells" type="search" placeholder="Search any cell model…"><button type="submit" aria-label="Search">⌕</button></form>
+      <button id="themeQuick" class="icon-button" aria-label="Toggle dark mode" title="Toggle dark mode">☾</button>
+    </header>
+
+    <main id="main" tabindex="-1">
+      <section id="dashboard" class="page">
+        <header class="page-title"><div><p class="eyebrow">EXPLORE CELL BIOLOGY</p><h1>Virtual Cell Laboratory</h1><p>Discover, visualise and compare human cell models.</p></div><span class="pill"><i class="status-dot"></i> Interactive demo</span></header>
+        <div class="hero">
+          <div class="hero-content"><span class="pill hero-pill">K-562 × RPE-1</span><h2>Explore the microscopic world,<br> virtually.</h2><p>Explore cancer-derived and non-tumour-derived cells through interactive diagrams, comparisons and an educational cell-cycle model.</p><div class="button-row"><a class="btn primary" href="#viewer">Launch cell explorer <span>↗</span></a><a class="btn secondary" href="#compare">Compare cells</a><a class="btn secondary" href="#crispri">CRISPRi lab →</a></div></div>
+          <div class="hero-visual"><canvas id="heroCanvas" width="700" height="390" aria-label="Illustration of two cells"></canvas><div class="hero-labels"><span><i class="swatch teal"></i>K-562</span><span><i class="swatch lavender"></i>RPE-1</span></div></div>
+        </div>
+        <div class="stats-grid">
+          <article class="stat"><span class="stat-icon teal">◉</span><div><strong id="statTotal">—</strong><small>Cell models</small></div></article>
+          <article class="stat"><span class="stat-icon teal">⬡</span><div><strong id="statCancer">—</strong><small>Cancer-derived</small></div></article>
+          <article class="stat"><span class="stat-icon lavender">◇</span><div><strong id="statOther">—</strong><small>Other models</small></div></article>
+          <article class="stat"><span class="stat-icon pink">✎</span><div><strong id="statNotes">—</strong><small>Saved notes</small></div></article>
+        </div>
+        <div class="section-header"><div><h2>Featured cell models</h2><p>Start with two distinct research models.</p></div><a href="#library" class="text-link">View library →</a></div>
+        <div class="featured-grid" id="featured"></div>
+        <div class="notice"><strong>Research scope:</strong> This educational research prototype includes a limited cross-cell expression model. It is not a validated mechanistic cell model or clinical tool.</div>
+      </section>
+
+      <section id="library" class="page" hidden>
+        <header class="page-title"><div><h1>Cell library</h1><p>Explore cell identity, classification, tissue and morphology.</p></div><button class="btn secondary" id="libraryExport">↓ Export catalogue</button></header>
+        <div class="panel filter-panel"><label>Search<input type="search" id="librarySearch" placeholder="Cell name or tissue"></label><label>Category<select id="categoryFilter"><option value="all">All categories</option><option value="cancer">Cancer-derived</option><option value="noncancer">Non-tumour-derived / primary</option><option value="transformed">Transformed</option></select></label><label>Sort<select id="sortFilter"><option value="default">Featured first</option><option value="name">Name A–Z</option><option value="tissue">Tissue A–Z</option></select></label><label class="checkline"><input id="favoritesOnly" type="checkbox"> Saved favourites</label><button class="btn secondary" id="resetFilters">Reset filters</button></div>
+        <div class="section-header"><h2 id="libraryCount">Cell models</h2><small>Cell sketches are schematic, not microscopy.</small></div>
+        <div class="cell-grid" id="cellGrid"></div>
+      </section>
+
+      <section id="viewer" class="page" hidden>
+        <header class="page-title"><div><h1>Cell explorer</h1><p>Click an organelle or select it from the list to learn its function.</p></div><label>Cell model<select id="viewerCell"></select></label></header>
+        <div class="viewer-layout">
+          <article class="panel visual-panel">
+            <div class="section-header"><div><h2 id="viewerTitle">K-562</h2><p id="viewerSubtitle"></p></div><span class="pill" id="viewerBadge">Schematic</span></div>
+            <div class="canvas-stage"><canvas id="cellCanvas" width="760" height="520" aria-label="Interactive schematic cell diagram. Organelles are also listed as buttons."></canvas></div>
+            <div class="canvas-controls"><button class="btn secondary" id="viewerPlay">⏸ Pause</button><button class="btn secondary" id="zoomOut" aria-label="Zoom out">−</button><span id="zoomValue">100%</span><button class="btn secondary" id="zoomIn" aria-label="Zoom in">+</button><button class="btn secondary" id="resetViewer">Reset view</button><label class="checkline"><input id="showLabels" type="checkbox" checked> Labels</label></div>
+            <small class="muted">Stylised animal-cell diagram; organelle positions, sizes and colours are illustrative.</small>
+          </article>
+          <div class="viewer-side">
+            <article class="panel"><h2>Organelle inspector</h2><div id="organelleList" class="organelle-list"></div><div class="inspector" id="organelleDetails" aria-live="polite"></div></article>
+            <article class="panel"><h2>About this model</h2><p id="viewerDescription"></p><p><b>Research context:</b> <span id="viewerFocus"></span></p><a id="viewerSource" class="text-link" target="_blank" rel="noopener">Read reference ↗</a></article>
+          </div>
+        </div>
+      </section>
+
+      <section id="compare" class="page" hidden>
+        <header class="page-title"><div><h1>Compare cells</h1><p>Inspect biological differences side by side.</p></div><button class="btn secondary" id="swapCells">⇄ Swap cells</button></header>
+        <div class="comparison-grid"><div class="panel"><label>Model A<select id="compareA"></select></label><div id="compareCardA"></div></div><div class="panel"><label>Model B<select id="compareB"></select></label><div id="compareCardB"></div></div></div>
+        <div class="panel table-panel"><h2>Characteristics</h2><div class="table-scroll"><table id="comparisonTable"></table></div></div>
+        <div class="notice">The comparison describes selected model identities. Cancer cells can vary greatly; normal-derived or immortalised models are not complete equivalents of healthy human tissue.</div>
+      </section>
+
+      <section id="simulation" class="page" hidden>
+        <header class="page-title"><div><h1>Cell cycle lab</h1><p>Learn the conceptual stages of cell division with a schematic animation.</p></div><span class="pill pink">Educational animation</span></header>
+        <div class="viewer-layout">
+          <div class="panel visual-panel"><div class="section-header"><h2 id="phaseTitle">G1 · Growth</h2><span id="phaseCount" class="pill">1 / 4</span></div><div class="canvas-stage cycle-stage"><canvas id="cycleCanvas" width="760" height="450" aria-label="Schematic stages of a generic eukaryotic cell cycle"></canvas></div><div class="progress-track"><div id="phaseProgress"></div></div><div class="canvas-controls"><button class="btn secondary" id="prevPhase">‹ Previous</button><button class="btn primary" id="playCycle">▷ Play cycle</button><button class="btn secondary" id="nextPhase">Next ›</button><button class="btn secondary" id="resetCycle">Reset</button></div></div>
+          <article class="panel"><h2>Cycle stages</h2><div id="phaseList" class="phase-list"></div><div class="inspector" id="phaseDetails"></div><label>Animation speed<select id="cycleSpeed"><option value="4000">Slow</option><option value="2200" selected>Normal</option><option value="1200">Fast</option></select></label><p class="muted">Playback speed is for visual learning only and does not correspond to biological time.</p><label>Quick check: when is DNA copied?<select id="quizAnswer"><option value="">Choose an answer</option><option>G1</option><option>S</option><option>G2</option><option>M</option></select></label><p id="quizFeedback" role="status"></p></article>
+        </div>
+      </section>
+
+      <section id="crispri" class="page" hidden>
+        <header class="page-title"><div><h1>CRISPRi Perturbation Studio</h1><p>Explore control-relative expression responses for held-out gene perturbations.</p></div><span class="pill teal">Dataset-driven</span></header>
+        <div class="cv-transfer"><article><h2>K-562</h2><p>Measured source response</p></article><span aria-hidden="true">→</span><article><h2>RPE-1</h2><p>Predicted response and observed comparison</p></article></div>
+        <article class="panel cv-config">
+          <h2>Run a virtual expression experiment</h2>
+          <p>Load the real dataset and select an annotated perturbation.</p>
+          <div class="cv-inputs">
+            <label>Search target<input id="cv-search" type="search" placeholder="Gene name or Ensembl ID"></label>
+            <label>Held-out perturbation<select id="cv-target" disabled><option>Load dataset first</option></select></label>
+          </div>
+          <div class="button-row"><button class="btn secondary" id="cv-load">Load datasets</button><button class="btn primary" id="cv-run" disabled>Run prediction</button><button class="btn secondary" id="cv-reset">Reset</button><button class="btn secondary" id="cv-export" disabled>Export CSV</button></div>
+          <p id="cv-status" role="status">Use the supplied .h5ad files and trained model. The first load may take a moment.</p>
+        </article>
+        <article class="panel cv-video">
+          <div class="section-header"><div><h2>Gene Domino Effect</h2><p>Conceptual visualization of CRISPRi and possible expression responses.</p></div></div>
+          <video controls playsinline preload="metadata" poster="assets/gene_impact_poster.png" aria-label="Conceptual gene suppression animation"><source src="assets/gene_impact_animation.mp4" type="video/mp4">Your browser does not support video playback.</video>
+          <small>Educational schematic: fictional genes, not actual measurements or proven causal interactions.</small>
+        </article>
+        <div id="cv-results" hidden>
+          <div class="cv-results-head"><div><h2 id="cv-result-title">Expression response</h2><p id="cv-verify"></p></div><button id="cv-reveal" class="btn primary">Reveal observed response</button></div>
+          <div class="cv-stats" id="cv-stats"></div>
+          <article class="panel cv-threshold"><label>Small-change display threshold: <output id="cv-threshold-value">0.10</output><input id="cv-threshold" type="range" min="0" max="1" step="0.05" value="0.1"></label><small>Visualization filter only, not biological knockdown strength or statistical significance.</small></article>
+          <div class="cv-grid">
+            <article class="panel"><h2>Gene Expression Galaxy</h2><p>Click any node. The ring shows the 12 largest predicted absolute changes among the readout genes.</p><div class="cv-galaxy" id="cv-galaxy"></div><div class="cv-legend"><span><i class="cv-dot cv-up"></i>Higher</span><span><i class="cv-dot cv-down"></i>Lower</span><span><i class="cv-dot cv-small"></i>Small change</span></div><small>Nodes indicate associated responses, not causal edges or timestamps.</small></article>
+            <article class="panel"><h2>Virtual Cell Twins</h2><div class="cv-twins"><div><canvas id="cv-before-cell" width="260" height="220"></canvas><h3>Control reference</h3><strong id="cv-before-value">—</strong></div><div><canvas id="cv-after-cell" width="260" height="220"></canvas><h3>Predicted RPE-1</h3><strong id="cv-after-value">—</strong></div></div><div id="cv-gene-detail" class="inspector"></div><small>Cell drawings are schematic and do not represent predicted morphology. Zero is the centred reference, not absence of RNA.</small></article>
+          </div>
+          <article class="panel"><h2>Gene expression fingerprint</h2><p>Control, measured K-562 input, predicted RPE-1 and optionally revealed observed RPE-1. Shared normalized units.</p><div class="cv-scroll" id="cv-heat"></div></article>
+          <article class="panel"><h2>Explore all response genes</h2><div class="cv-inputs"><label>Search genes<input id="cv-readout-search" type="search" placeholder="Gene name or Ensembl ID"></label><label>Response direction<select id="cv-direction"><option value="all">All changes</option><option value="higher">Higher</option><option value="lower">Lower</option><option value="small">Small change</option></select></label></div><p id="cv-table-count"></p><div class="table-scroll"><table><thead><tr><th>Gene</th><th>Control</th><th>K-562 measured</th><th>RPE-1 predicted</th><th>RPE-1 observed</th><th>Direction</th></tr></thead><tbody id="cv-table"></tbody></table></div><div class="button-row"><button class="btn secondary" id="cv-prev">Previous</button><button class="btn secondary" id="cv-next">Next</button></div></article>
+          <article class="panel"><h2>Prediction versus observation</h2><p id="cv-validation">Reveal the recorded RPE-1 response to evaluate the selected perturbation.</p><div class="cv-stats" id="cv-model-errors"></div></article>
+        </div>
+        <article class="panel"><div class="section-header"><div><h2>Held-out model evaluation</h2><p>These metrics are recalculated from the supplied datasets and saved coefficients.</p></div><button class="btn secondary" id="cv-eval">Refresh metrics</button></div><div id="cv-global-metrics"><p>Load the trained model to compute actual metrics.</p></div></article>
+        <div class="notice"><strong>Scope:</strong> Cross-cell transfer uses a measured K-562 response to predict RPE-1 for matching perturbations. It is not a prediction for arbitrary unseen genetic interventions or a replacement for validated biological experiments.</div>
+      </section>
+
+      <section id="ml" class="page" hidden>
+        <header class="page-title"><div><h1>AI/ML Prediction Lab</h1><p>Evaluate the separate source-dataset classification demonstration.</p></div><button id="ml-refresh" class="btn primary">Refresh model results</button></header>
+        <p id="ml-status" role="status">Load saved training results.</p>
+        <div class="cv-stats" id="ml-stats"></div>
+        <article class="panel"><h2>Dataset and model information</h2><div id="ml-info"><p>Run python quick_ml.py to generate actual results.</p></div></article>
+        <div class="cv-grid"><article class="panel"><h2>Confusion matrix</h2><div id="ml-confusion" class="table-scroll"></div></article><article class="panel"><h2>Active learning demonstration</h2><p>Existing source labels are revealed in a simulated acquisition process. No biological interventions are proposed.</p><div id="ml-active" class="table-scroll"></div></article></div>
+        <article class="panel"><h2>Held-out source predictions</h2><div id="ml-examples" class="table-scroll"></div></article>
+        <div class="notice">Source-dataset classification is not cancer diagnosis or perturbation prediction. Use the CRISPRi Perturbation Studio for the cross-cell expression model.</div>
+      </section>
+
+      <section id="notes" class="page" hidden>
+        <header class="page-title"><div><h1>Research notes</h1><p>Record your observations about the educational models.</p></div><button class="btn secondary" id="notesExport">↓ Export notes</button></header>
+        <div class="notes-layout"><form class="panel" id="noteForm"><h2>New observation</h2><label>Cell model<select id="noteCell"></select></label><label>Title<input id="noteTitle" maxlength="100" required placeholder="e.g. Differences in morphology"></label><label>Observation<textarea id="noteBody" maxlength="5000" required rows="6" placeholder="Write your observations here…"></textarea></label><button class="btn primary" type="submit">Save observation</button><p class="muted">Saved locally using the Python backend and SQLite database.</p></form><article class="panel"><div class="section-header"><h2>Saved notes</h2><span class="pill" id="noteCount">0</span></div><input id="noteSearch" type="search" placeholder="Search observations" aria-label="Search observations"><div id="noteList" class="note-list"></div></article></div>
+      </section>
+
+      <section id="analytics" class="page" hidden>
+        <header class="page-title"><div><h1>Analytics & reports</h1><p>Review actual catalogue counts and your saved workspace activity.</p></div><button class="btn primary" id="reportExport">↓ Download report</button></header>
+        <div class="stats-grid" id="analyticsStats"></div>
+        <div class="analytics-grid"><article class="panel"><h2>Cell model categories</h2><div id="categoryChart" class="bar-chart"></div></article><article class="panel"><h2>Observations by cell</h2><div id="noteChart" class="bar-chart"></div></article></div>
+        <article class="panel"><h2>Available reports</h2><div class="report-list"><div><b>Complete cell catalogue</b><p>Names, origins, classifications and reference URLs (CSV).</p></div><button class="btn secondary" data-download="cells">Export CSV</button><div><b>Observation log</b><p>Saved observations with timestamps (CSV).</p></div><button class="btn secondary" data-download="notes">Export CSV</button><div><b>Workspace summary</b><p>Dashboard counts and notes (TXT).</p></div><button class="btn secondary" data-download="report">Export TXT</button></div></article>
+      </section>
+
+      <section id="settings" class="page" hidden>
+        <header class="page-title"><div><h1>Settings</h1><p>Personalise your virtual lab workspace.</p></div></header>
+        <article class="panel settings-panel"><h2>Appearance and accessibility</h2><div class="setting"><div><b>Colour mode</b><p>Switch between the pastel and dark themes.</p></div><select id="themeSetting" aria-label="Colour mode"><option value="light">Pastel light</option><option value="dark">Dark</option></select></div><div class="setting"><div><b>Cell animation</b><p>Enable or pause decorative cell movement.</p></div><label class="switch"><input id="animationSetting" type="checkbox"><span class="track"></span><span class="sr-only">Cell animation</span></label></div><div class="setting"><div><b>Text size</b><p>Adjust the interface font size.</p></div><select id="fontSetting" aria-label="Text size"><option value="14">Small</option><option value="16">Default</option><option value="18">Large</option></select></div><div class="setting"><div><b>Restore defaults</b><p>Resets appearance preferences without deleting notes.</p></div><button class="btn secondary" id="resetSettings">Reset settings</button></div></article>
+      </section>
+
+      <section id="help" class="page" hidden>
+        <header class="page-title"><div><h1>Help & glossary</h1><p>Understand the concepts and limitations of CellVerse.</p></div></header>
+        <div class="analytics-grid"><article class="panel"><h2>Frequently asked questions</h2>
+          <details open><summary>Can CellVerse replace animal experiments?</summary><p>No. This prototype demonstrates an interface for educational virtual cells. Validated mechanistic or data-driven models require suitable data, scientific evaluation and expert review.</p></details>
+          <details><summary>Are the cell diagrams real microscopy images?</summary><p>No. They are original, simplified diagrams of common organelles, not cell-line-specific microscopy or measured three-dimensional structures.</p></details>
+          <details><summary>Why are some models called immortalised?</summary><p>These laboratory models continue dividing beyond the typical lifespan of primary cells. Immortalisation alone does not establish that a model is a cancer cell line.</p></details>
+          <details><summary>Where are my notes stored?</summary><p>Notes stay in the cellverse.db SQLite file on your own computer. Preferences and favourites are stored in your browser.</p></details>
+          <details><summary>Can I use this website as a diagnosis tool?</summary><p>No. The visualisations and catalogue are educational and do not predict disease or treatment outcomes.</p></details>
+        </article><article class="panel"><h2>Cell biology glossary</h2><input id="glossarySearch" type="search" placeholder="Find a term" aria-label="Find a glossary term"><div id="glossaryList" class="glossary-list"></div></article></div>
+        <article class="panel"><h2>Scientific references</h2><p>Read the cited records for cell identity and origin. The cell library links directly to its reference records.</p><ul><li><a href="https://www.cellosaurus.org/" target="_blank" rel="noopener">Cellosaurus cell line knowledge resource ↗</a></li><li><a href="https://www.ncbi.nlm.nih.gov/mesh/" target="_blank" rel="noopener">NCBI Medical Subject Headings ↗</a></li><li><a href="https://openstax.org/books/biology-2e/pages/10-2-the-cell-cycle" target="_blank" rel="noopener">OpenStax Biology 2e – The cell cycle ↗</a></li></ul></article>
+      </section>
+      <footer>CellVerse · Educational virtual-cell laboratory <span>·</span> No clinical predictions</footer>
+    </main>
+  </div>
+
+  <dialog id="cellDialog"><div class="dialog-top"><h2 id="dialogTitle">Cell details</h2><button class="icon-button" id="closeDialog" aria-label="Close details">×</button></div><div id="dialogContent"></div></dialog>
+  <div id="toast" class="toast" role="status" hidden></div>
+</body>
+</html>
+
+
+==========================================================================
+FILE: style.css
+==========================================================================
+/* CellVerse colour palette and responsive layout */
+:root {
+  --teal:#A8DDD3; --lavender:#D8C9F0; --powder:#E8F2FC; --pink:#F5C6D6;
+  --navy:#182B49; --text:#182B49; --muted:#54677e; --surface:#fff;
+  --bg:#f0f6fc; --line:#dbe6f0; --accent:#245f69; --shadow:0 8px 28px #203c6010;
+  --radius:18px; font-size:16px;
+}
+:root[data-theme="dark"] {
+  --text:#e8edf8; --muted:#aabbd0; --surface:#202d42; --bg:#142032;
+  --line:#3b4b65; --accent:#a8ddd3; --shadow:0 8px 28px #0003;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;color:var(--text);background:var(--bg);font-family:Inter,"Segoe UI",Arial,sans-serif;line-height:1.55}
+a{color:var(--accent);text-decoration:none}
+button,input,select,textarea{font:inherit;color:inherit}
+button,a,input,select,textarea{-webkit-tap-highlight-color:transparent}
+button{cursor:pointer}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid #80b8d2;outline-offset:3px}
+button:disabled{cursor:not-allowed;opacity:.5}
+[hidden]{display:none!important}
+.sr-only,.skip-link:not(:focus){position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)}
+.skip-link:focus{position:fixed;top:8px;left:8px;z-index:100;background:var(--surface);padding:12px}
+h1,h2,h3,p{margin:0}
+h1{font-size:clamp(1.65rem,3vw,2.3rem);line-height:1.2;letter-spacing:-.045em}
+h2{font-size:1.2rem;letter-spacing:-.025em;line-height:1.35}
+h3{font-size:1.03rem}
+p,small{color:var(--muted)}
+p{line-height:1.6}
+small{font-size:.8rem}
+.sidebar{position:fixed;inset:0 auto 0 0;width:246px;display:flex;flex-direction:column;background:var(--surface);border-right:1px solid var(--line);padding:28px 17px 18px;z-index:20;overflow:auto}
+.brand{display:flex;gap:12px;align-items:center;color:var(--text);font-weight:800;font-size:1.35rem;line-height:1.2;padding:0 8px 32px}
+.brand-mark{width:45px;height:45px;display:grid;place-items:center;border-radius:14px;background:linear-gradient(145deg,var(--teal),var(--lavender));color:var(--navy);font-size:2rem}
+.brand small{display:block;font-size:.61rem;letter-spacing:.13em;font-weight:650;margin-top:4px}
+.nav-group{font-size:.66rem;font-weight:700;letter-spacing:.11em;color:var(--muted);margin:12px 10px 9px}
+.sidebar nav{display:grid;gap:5px;margin-bottom:16px}
+.sidebar nav a{display:flex;align-items:center;gap:12px;padding:10px 12px;color:var(--muted);font-size:.88rem;font-weight:600;border-radius:10px}
+.sidebar nav a span{font-size:1.2rem;line-height:1;width:20px;text-align:center}
+.sidebar nav a.active{background:var(--teal);color:var(--navy)}
+.sidebar nav a:hover:not(.active){background:var(--bg);color:var(--text)}
+.sidebar-footer{margin-top:auto;display:flex;gap:10px;align-items:center;border-top:1px solid var(--line);padding:18px 8px 0;font-size:.8rem;font-weight:600}
+.status-dot{display:inline-block;width:9px;height:9px;background:#348c73;border-radius:50%;box-shadow:0 0 0 4px #80c6ab33;flex-shrink:0}
+.shell{margin-left:246px;min-height:100vh}
+.topbar{height:74px;background:var(--surface);border-bottom:1px solid var(--line);display:flex;align-items:center;gap:15px;padding:0 34px;position:sticky;top:0;z-index:10}
+.breadcrumb{font-size:.85rem;color:var(--muted);white-space:nowrap}
+.breadcrumb b{color:var(--text)}
+.breadcrumb span{margin:0 8px;color:#92a4ba}
+#globalSearch{display:flex;margin-left:auto;align-items:center;width:min(35%,300px);border:1px solid var(--line);border-radius:10px;background:var(--bg)}
+#globalSearch input{border:0;background:transparent;padding:9px 10px;min-width:0}
+#globalSearch button{border:0;background:transparent;min-width:38px;font-size:1.3rem}
+.icon-button{width:39px;height:39px;display:grid;place-items:center;border-radius:10px;background:var(--surface);border:1px solid var(--line);font-size:1.2rem;padding:0}
+.icon-button:hover{background:var(--bg)}
+.menu-button{display:none}
+main{max-width:1520px;margin:auto;padding:34px;min-height:calc(100vh - 74px)}
+.page{display:flex;flex-direction:column;gap:23px;animation:fade .3s ease}
+@keyframes fade{from{opacity:.4;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
+.page-title{display:flex;gap:20px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.page-title p{margin-top:6px}
+.eyebrow{font-size:.68rem;font-weight:750;color:var(--accent);letter-spacing:.14em;margin-bottom:9px}
+.pill{display:inline-flex;align-items:center;gap:8px;border-radius:100px;padding:6px 12px;background:var(--powder);color:var(--navy);font-size:.75rem;font-weight:650;white-space:nowrap}
+.hero{display:grid;grid-template-columns:1.15fr 1fr;min-height:290px;background:linear-gradient(128deg,#dbeef6 0%,#d4e8ef 45%,#eee3f7 100%);border:1px solid #d0e4ed;border-radius:26px;overflow:hidden;color:var(--navy);box-shadow:var(--shadow)}
+.hero-content{padding:33px 12px 33px 34px;align-self:center;z-index:1}
+.hero h2{font-size:clamp(1.6rem,3vw,2.6rem);line-height:1.13;margin:16px 0 14px;letter-spacing:-.045em}
+.hero p{color:#4c627b;max-width:490px;font-size:.94rem}
+.hero-pill{background:#fff9}
+.hero-visual{display:flex;flex-direction:column;justify-content:center;align-items:center;min-width:0;padding:6px 18px 18px 0}
+.hero-visual canvas{width:100%;max-width:520px;height:auto}
+.hero-labels{display:flex;gap:22px;font-size:.77rem;font-weight:700;color:#38516d}
+.hero-labels span{display:flex;gap:6px;align-items:center}
+.swatch{width:13px;height:13px;border-radius:50%;display:inline-block;border:1px solid #7f9eaf}
+.button-row{display:flex;gap:10px;flex-wrap:wrap;margin-top:21px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border-radius:10px;border:1px solid transparent;font-size:.83rem;font-weight:680;line-height:1.25;padding:12px 15px;min-height:40px;transition:transform .18s,background .18s}
+.btn:hover{transform:translateY(-1px)}
+.primary{background:var(--navy);color:#fff;box-shadow:0 3px 9px #182b4920}
+.secondary{background:var(--surface);border-color:var(--line);color:var(--text)}
+.hero .secondary{background:#fff9;color:var(--navy);border-color:#fff}
+.teal{background:var(--teal)}.lavender{background:var(--lavender)}.pink{background:var(--pink)}.powder{background:var(--powder)}
+.stats-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.stat{display:flex;gap:13px;align-items:center;padding:17px;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow)}
+.stat-icon{display:grid;place-items:center;border-radius:12px;width:45px;height:45px;color:var(--navy);font-size:1.4rem;flex-shrink:0}
+.stat strong,.stat small{display:block}
+.stat strong{font-size:1.55rem;line-height:1.1;margin-bottom:4px}
+.section-header{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.section-header p{font-size:.85rem;margin-top:3px}
+.text-link{font-size:.84rem;font-weight:700}
+.text-link:hover{text-decoration:underline}
+.featured-grid,.comparison-grid,.analytics-grid,.notes-layout{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:17px}
+.cell-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.cell-card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);overflow:hidden;display:flex;flex-direction:column;min-width:0}
+.cell-card .card-art{height:152px;display:flex;align-items:center;justify-content:center;position:relative;background:linear-gradient(140deg,#e2f5f0,var(--teal))}
+.cell-card.noncancer .card-art{background:linear-gradient(140deg,#f1ebfc,var(--lavender))}
+.cell-card.transformed .card-art{background:linear-gradient(140deg,#fff1f4,var(--pink))}
+.card-art canvas{width:230px;max-width:100%;height:auto}
+.card-art .pill{position:absolute;top:10px;left:10px;background:#ffffffb8;font-size:.67rem}
+.fav{position:absolute;right:11px;top:10px;width:34px;height:34px;border-radius:50%;border:1px solid #fffd;background:#fff9;color:var(--navy);font-size:1.1rem}
+.fav.saved{background:var(--pink);border-color:#fff;color:#8f2450}
+.cell-body{padding:17px 18px;display:flex;flex-direction:column;gap:9px;flex:1}
+.cell-body .sub{font-size:.78rem;color:var(--muted)}
+.cell-body p{font-size:.83rem;flex:1}
+.cell-body .button-row{margin-top:5px}
+.cell-body .btn{flex:1}
+.notice{font-size:.82rem;color:var(--text);background:var(--surface);border:1px solid var(--line);border-left:5px solid var(--pink);padding:13px 17px;border-radius:10px}
+.panel{padding:22px;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);min-width:0;display:flex;flex-direction:column;gap:15px}
+.panel h2{margin-bottom:2px}
+.panel p{font-size:.87rem}
+label{display:flex;flex-direction:column;gap:7px;font-size:.81rem;font-weight:650}
+input:not([type="checkbox"]),select,textarea{width:100%;background:var(--surface);color:var(--text);border:1px solid var(--line);padding:10px 12px;border-radius:9px;min-height:40px}
+input::placeholder,textarea::placeholder{color:var(--muted)}
+input[type="checkbox"]{accent-color:#367d70;width:17px;height:17px}
+textarea{resize:vertical}
+.filter-panel{display:grid;grid-template-columns:1.35fr 1.2fr .85fr auto auto;align-items:end;gap:12px}
+.checkline{display:flex;align-items:center;flex-direction:row;gap:7px;white-space:nowrap;min-height:40px}
+.viewer-layout{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(260px,1fr);gap:17px;align-items:start}
+.viewer-side{display:grid;gap:17px}
+.canvas-stage{background:radial-gradient(ellipse at 50% 48%,#eef6fb,#dbeaf7 85%);border:1px solid #cddfea;border-radius:15px;overflow:hidden;display:grid;place-items:center;min-width:0}
+.canvas-stage canvas{width:100%;height:auto;display:block}
+#cellCanvas{cursor:crosshair}
+.canvas-controls{display:flex;gap:7px;flex-wrap:wrap;align-items:center}
+.canvas-controls .btn{padding:9px 12px}
+#zoomValue{font-size:.82rem;font-weight:700;min-width:44px;text-align:center}
+.organelle-list,.phase-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+.organelle-list button,.phase-list button{display:flex;align-items:center;gap:7px;text-align:left;background:var(--surface);border:1px solid var(--line);padding:8px;border-radius:8px;font-size:.77rem;font-weight:600}
+.organelle-list button.active,.phase-list button.active{background:var(--teal);color:var(--navy);border-color:#8dc3b9}
+.organelle-dot{width:12px;height:12px;border-radius:50%;flex-shrink:0;border:1px solid #0002}
+.inspector{background:var(--bg);border:1px solid var(--line);padding:14px;border-radius:10px;display:grid;gap:7px}
+.inspector p{font-size:.83rem}
+.muted{color:var(--muted);font-size:.8rem}
+.table-panel{padding:0;overflow:hidden}
+.table-panel h2{padding:20px 22px 0}
+.table-scroll{overflow:auto}
+table{width:100%;border-collapse:collapse;font-size:.85rem;min-width:490px}
+th,td{text-align:left;padding:13px 18px;border-bottom:1px solid var(--line);vertical-align:top}
+thead{background:var(--bg)}
+tbody th{width:24%;font-weight:650}
+.comparison-grid .cell-card{box-shadow:none;border:0}
+.progress-track{height:8px;background:var(--line);border-radius:100px;overflow:hidden}
+.progress-track div{width:25%;height:100%;background:#65b9a9;transition:width .25s}
+.note-list{display:grid;gap:12px}
+.note-card{padding:13px;background:var(--bg);border:1px solid var(--line);border-radius:12px;overflow-wrap:anywhere}
+.note-card header{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.note-card .delete-note{border:0;background:transparent;font-size:1.1rem;color:var(--text)}
+.note-card p{white-space:pre-wrap;margin-top:8px}
+.note-card small{display:block;margin-top:5px}
+.bar-chart{display:grid;gap:19px}
+.bar-row{display:grid;gap:6px}
+.bar-label{display:flex;justify-content:space-between;gap:12px;font-size:.83rem;font-weight:600}
+.bar-track{height:22px;background:var(--bg);border-radius:7px;overflow:hidden}
+.bar-fill{height:100%;border-radius:7px;min-width:0}
+.report-list{display:grid;grid-template-columns:1fr auto;gap:15px;align-items:center}
+.settings-panel{max-width:840px}
+.setting{display:flex;gap:16px;align-items:center;justify-content:space-between;border-top:1px solid var(--line);padding:15px 0}
+.setting select{width:auto;min-width:140px}
+.switch{position:relative;display:inline-flex}
+.switch input{position:absolute;opacity:0}
+.track{display:block;width:45px;height:26px;border-radius:20px;background:var(--line);transition:background .2s}
+.track:after{content:"";position:absolute;left:3px;top:3px;width:20px;height:20px;background:white;box-shadow:0 2px 4px #0002;border-radius:50%;transition:transform .2s}
+.switch input:checked+.track{background:#529b8d}
+.switch input:checked+.track:after{transform:translateX(19px)}
+.switch input:focus-visible+.track{outline:3px solid #80b8d2}
+details{border-bottom:1px solid var(--line);padding:10px 0}
+summary{cursor:pointer;font-size:.9rem;font-weight:650}
+details p{margin-top:7px}
+.glossary-list{display:grid;gap:12px;max-height:450px;overflow:auto}
+.glossary-item{border-bottom:1px solid var(--line);padding:10px 0}
+.glossary-item p{margin-top:4px}
+.empty{border:1px dashed var(--line);border-radius:12px;padding:25px;text-align:center;color:var(--muted);grid-column:1/-1}
+dialog{width:min(620px,calc(100% - 30px));border:1px solid var(--line);border-radius:20px;background:var(--surface);color:var(--text);padding:24px;box-shadow:0 18px 70px #0004}
+dialog::backdrop{background:#15294688;backdrop-filter:blur(4px)}
+.dialog-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px}
+#dialogContent{display:grid;gap:12px}
+#dialogContent .cell-card{box-shadow:none}
+.toast{position:fixed;right:20px;bottom:20px;max-width:340px;padding:12px 17px;background:var(--navy);color:#fff;z-index:30;border-radius:10px;box-shadow:0 8px 18px #0003;font-size:.85rem}
+footer{text-align:center;font-size:.74rem;color:var(--muted);padding:35px 0 5px}
+:root[data-animation="off"] *, :root[data-animation="off"] *::before,:root[data-animation="off"] *::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+@media(max-width:1100px){.sidebar{width:210px}.shell{margin-left:210px}main{padding:25px}.topbar{padding:0 25px}.cell-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.filter-panel{grid-template-columns:repeat(2,minmax(0,1fr))}.stats-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.hero-content{padding:25px}}
+@media(max-width:780px){.sidebar{transform:translateX(-100%);width:245px;transition:transform .25s}.sidebar.open{transform:translateX(0);box-shadow:0 0 100vw 100vw #10203c44}.shell{margin-left:0}.menu-button{display:grid}.topbar{height:64px;padding:0 15px;gap:10px}.breadcrumb{display:none}#globalSearch{width:100%}main{padding:20px}.hero{grid-template-columns:1fr}.hero-content{padding:25px 25px 0}.hero-visual{padding:0 16px 18px}.hero-visual canvas{max-height:245px;object-fit:contain}.viewer-layout,.notes-layout,.analytics-grid{grid-template-columns:1fr}.feature-grid{grid-template-columns:1fr}.sidebar-footer{margin-top:20px}}
+@media(max-width:500px){main{padding:14px}.page{gap:17px}.hero-content{padding:22px 18px 0}.hero h2{font-size:1.8rem}.featured-grid,.cell-grid,.comparison-grid{grid-template-columns:1fr}.filter-panel{grid-template-columns:1fr}.stat{padding:11px;gap:8px}.stat-icon{width:35px;height:35px}.stat strong{font-size:1.25rem}.stat small{font-size:.7rem}.panel{padding:16px}.report-list{grid-template-columns:1fr}.setting{align-items:start;flex-wrap:wrap}.table-panel{padding:0}.page-title{align-items:flex-start}}
+
+/* Dataset-driven research workspace */
+.cv-transfer{display:grid;grid-template-columns:1fr auto 1fr;gap:18px;align-items:center}
+.cv-transfer article{padding:24px;border-radius:18px;background:var(--teal);color:var(--navy)}
+.cv-transfer article:last-child{background:var(--lavender)}
+.cv-transfer article p{color:#354e65}
+.cv-transfer>span{font-size:2rem;color:var(--accent)}
+.cv-inputs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin:16px 0}
+.cv-inputs label{display:grid;gap:6px;min-width:0}
+.cv-inputs input,.cv-inputs select{width:100%;min-width:0}
+.cv-config .button-row{margin:16px 0}
+.cv-video video{width:100%;max-height:560px;display:block;border-radius:14px;background:#192d48;margin:12px 0}
+.cv-results-head{display:flex;justify-content:space-between;gap:15px;align-items:center;margin:8px 0}
+#cv-results{display:grid;gap:20px}
+.cv-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:14px}
+.cv-stat{padding:18px;border-radius:14px;background:var(--powder);color:var(--navy);min-width:0}
+.cv-stat:nth-child(3n+1){background:var(--teal)}
+.cv-stat:nth-child(3n+2){background:var(--lavender)}
+.cv-stat:nth-child(3n+3){background:var(--pink)}
+.cv-stat b{font-size:clamp(1.25rem,2.5vw,2rem);display:block;overflow-wrap:anywhere}
+.cv-stat small{color:#354e65}
+.cv-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
+.cv-grid>.panel{min-width:0}
+.cv-threshold input{width:100%;accent-color:var(--accent)}
+.cv-galaxy{position:relative;min-height:360px;margin:16px 0;border-radius:16px;background:radial-gradient(ellipse at center,#314d70,#172740 65%,#112036);overflow:hidden}
+.cv-galaxy::before{content:"";position:absolute;inset:12%;border:1px dashed #8199b3;border-radius:50%;pointer-events:none}
+.cv-center,.cv-node{position:absolute;transform:translate(-50%,-50%);border-radius:50%;display:grid;place-items:center;font-size:11px;text-align:center;color:#192d48;overflow:hidden;overflow-wrap:anywhere}
+.cv-center{left:50%;top:50%;width:81px;height:81px;background:var(--pink);padding:7px;font-weight:800;box-shadow:0 0 24px #f3c3d688}
+.cv-node{font-weight:750;border:1px solid #fff;padding:3px;width:var(--node-size);height:var(--node-size);background:var(--node-color);box-shadow:0 0 12px var(--node-color);transition:transform .18s}
+.cv-node:hover,.cv-node[aria-pressed="true"]{transform:translate(-50%,-50%) scale(1.12);outline:2px solid white}
+.cv-legend{display:flex;flex-wrap:wrap;gap:12px;font-size:.83rem}
+.cv-legend span{display:flex;gap:6px;align-items:center}
+.cv-dot{width:11px;height:11px;display:inline-block;border-radius:4px}
+.cv-up{background:var(--teal)}.cv-down{background:var(--pink)}.cv-small{background:var(--lavender)}
+.cv-twins{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:14px 0}
+.cv-twins>div{text-align:center;background:var(--powder);border-radius:14px;padding:10px;color:var(--navy);min-width:0}
+.cv-twins canvas{width:100%;height:auto;display:block}
+.cv-twins strong{font-size:1.3rem}
+.cv-scroll{overflow:auto}
+.cv-heat{border-collapse:separate;border-spacing:3px;min-width:640px}
+.cv-heat td,.cv-heat th{min-width:59px;text-align:center;white-space:nowrap;padding:8px;font-size:.75rem;border:0}
+.cv-heat th:first-child{min-width:110px;text-align:left}
+.cv-heat td{color:#182b49;border-radius:5px}
+.cv-up-text{color:#287d70;font-weight:650}.cv-down-text{color:#b05c7f;font-weight:650}
+.cv-metric-bar{display:grid;grid-template-columns:135px minmax(60px,1fr) 65px;align-items:center;gap:10px;margin:12px 0}
+.cv-metric-track{height:15px;border-radius:5px;background:var(--bg);overflow:hidden}
+.cv-metric-track span{display:block;background:var(--teal);height:100%;border-radius:5px}
+.cv-metric-bar:nth-child(2n) .cv-metric-track span{background:var(--lavender)}
+.cv-metric-bar:nth-child(3n) .cv-metric-track span{background:var(--pink)}
+@media(max-width:1000px){.cv-grid{grid-template-columns:1fr}}
+@media(max-width:600px){.cv-transfer,.cv-inputs{grid-template-columns:1fr}.cv-transfer>span{text-align:center;transform:rotate(90deg)}.cv-results-head{align-items:flex-start;flex-direction:column}.cv-galaxy{min-height:300px}.cv-node{width:36px;height:36px;font-size:8px}.cv-center{width:56px;height:56px;font-size:9px}.cv-metric-bar{grid-template-columns:100px 1fr 50px}}
+
+
+==========================================================================
+FILE: script.js
+==========================================================================
+"use strict";
+
+const $ = (id) => document.getElementById(id);
+const escapeHTML = (s) => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c]);
+const readStorage = (key, fallback) => { try { return JSON.parse(localStorage.getItem(key)) ?? fallback; } catch { return fallback; } };
+const writeStorage = (key, value) => { try { localStorage.setItem(key, JSON.stringify(value)); } catch {} };
+const groupNames = {cancer:"Cancer-derived", noncancer:"Non-tumour-derived / primary", transformed:"Transformed"};
+const groupColors = {cancer:"#A8DDD3", noncancer:"#D8C9F0", transformed:"#F5C6D6"};
+const pageNames = {dashboard:"Dashboard",library:"Cell library",viewer:"Cell explorer",compare:"Compare cells",simulation:"Cell cycle lab",notes:"Research notes",analytics:"Analytics & reports",crispri:"CRISPRi Perturbation Studio",ml:"AI/ML Prediction Lab",settings:"Settings",help:"Help & glossary"};
+const defaultSettings = {theme:"light",animations:!window.matchMedia("(prefers-reduced-motion: reduce)").matches,font:16};
+let settings = {...defaultSettings,...readStorage("cellverse-settings",{})};
+let favorites = new Set(readStorage("cellverse-favorites",[]));
+let cells = [], notes = [], currentPage = "dashboard", selectedOrg = "nucleus", zoom = 1, playingViewer = true;
+let phaseIndex = 0, timer = null, toastTimer = null, phaseStart = 0, lastFrame = 0;
+
+const organelles = [
+  {id:"membrane",name:"Cell membrane",color:"#5aa89d",x:-245,y:0,description:"A selectively permeable boundary that separates the cell from its surroundings and helps regulate movement of substances."},
+  {id:"cytoplasm",name:"Cytoplasm",color:"#addbd4",x:-135,y:-95,description:"The material inside the cell, outside the nucleus. Many cellular reactions take place here."},
+  {id:"nucleus",name:"Nucleus",color:"#9380c7",x:0,y:0,description:"Contains most of a human cell's DNA. It helps regulate gene activity and cellular processes."},
+  {id:"nucleolus",name:"Nucleolus",color:"#6653a4",x:12,y:-10,description:"A region within the nucleus involved in making ribosomal components."},
+  {id:"mitochondrion",name:"Mitochondrion",color:"#e3a4a7",x:-135,y:80,description:"Helps produce ATP, a major energy-carrying molecule used by cells."},
+  {id:"er",name:"Endoplasmic reticulum",color:"#7fb6cd",x:-100,y:-52,description:"Rough ER supports protein production; smooth ER has roles in lipid production and other cellular processes."},
+  {id:"golgi",name:"Golgi apparatus",color:"#e6b580",x:135,y:-75,description:"Modifies, sorts and packages proteins and lipids for transport."},
+  {id:"lysosome",name:"Lysosome",color:"#bb8fd0",x:145,y:75,description:"Contains enzymes that break down and recycle cellular materials."},
+  {id:"ribosome",name:"Ribosome",color:"#547a9a",x:78,y:105,description:"Builds proteins using information carried by messenger RNA."},
+  {id:"vesicle",name:"Vesicle",color:"#82c2d6",x:187,y:-10,description:"A small membrane-bound compartment involved in transport and storage."}
+];
+const phases = [
+  {short:"G1",title:"G1 · Growth",description:"The cell grows and carries out its usual functions. Regulatory checkpoints help determine whether it progresses."},
+  {short:"S",title:"S · DNA synthesis",description:"The cell copies its DNA before division. The diagram represents duplication conceptually."},
+  {short:"G2",title:"G2 · Preparation",description:"The cell continues preparing for division and checks that DNA replication is complete."},
+  {short:"M",title:"M · Division",description:"Chromosomes separate and the cell divides into two daughter cells. This is a simplified view of mitosis and cytokinesis."}
+];
+const glossary = [
+  ...organelles.map(o=>[o.name,o.description]),
+  ["Cancer cell","A cell with changes that can contribute to uncontrolled growth and other cancer-associated behaviours."],
+  ["Cell line","A population of cells maintained for study, often descended from an original sample."],
+  ["Primary cells","Cells obtained directly from biological tissue; their properties can vary between donors."],
+  ["Immortalisation","A change that allows a cell population to continue dividing beyond its typical lifespan."],
+  ["Adherent","Cells that usually grow attached to a surface."],
+  ["Suspension","Cells that can grow floating in their surrounding environment."],
+  ["Morphology","The shape and structural appearance of a cell."],
+  ["Mitosis","Nuclear division in which duplicated chromosomes are separated into two sets."],
+  ["Cytokinesis","Division of the cell's cytoplasm into daughter cells."],
+  ["In silico","Research performed using computational models or simulations."],
+  ["Validation","Evaluation of whether a model performs reliably for its intended purpose."]
+];
+
+async function api(path, options={}) {
+  const response = await fetch(path, options);
+  let data;
+  try { data = await response.json(); } catch { throw new Error("The server returned an invalid response."); }
+  if (!response.ok) throw new Error(data.error || "The request failed.");
+  return data;
+}
+function notify(message) {
+  $("toast").textContent=message; $("toast").hidden=false;
+  clearTimeout(toastTimer); toastTimer=setTimeout(()=>{$("toast").hidden=true;},3000);
+}
+function getCell(id) { return cells.find(c=>c.id===id) || cells[0]; }
+function options(id,value) {
+  $(id).innerHTML=cells.map(c=>'<option value="'+c.id+'">'+escapeHTML(c.name)+'</option>').join("");
+  if(value) $(id).value=value;
+}
+function toggleFavorite(id) {
+  if(favorites.has(id)){favorites.delete(id);notify("Removed from favourites");}
+  else{favorites.add(id);notify("Added to favourites");}
+  writeStorage("cellverse-favorites",[...favorites]); renderDashboard(); renderLibrary(); renderCompare(); renderAnalytics();
+  if($("cellDialog").open) showDetails(id);
+}
+function stat(icon,color,value,label){
+  return '<article class="stat"><span class="stat-icon '+color+'">'+icon+'</span><div><strong>'+value+'</strong><small>'+escapeHTML(label)+'</small></div></article>';
+}
+function cellCard(c,compact=false) {
+  return '<article class="cell-card '+c.group+'"><div class="card-art"><canvas width="420" height="250" data-cell-art="'+c.id+'" aria-label="Schematic cell illustration"></canvas><span class="pill">'+escapeHTML(groupNames[c.group])+'</span><button class="fav '+(favorites.has(c.id)?"saved":"")+'" data-action="favorite" data-id="'+c.id+'" aria-label="'+(favorites.has(c.id)?"Remove favourite":"Add favourite")+'" aria-pressed="'+favorites.has(c.id)+'">'+(favorites.has(c.id)?"♥":"♡")+'</button></div><div class="cell-body"><h3>'+escapeHTML(c.name)+'</h3><span class="sub">'+escapeHTML(c.tissue)+' · '+escapeHTML(c.kind)+'</span><p>'+escapeHTML(c.summary)+'</p><div class="button-row"><button class="btn primary" data-action="explore" data-id="'+c.id+'">Explore →</button>'+(compact?"":'<button class="btn secondary" data-action="details" data-id="'+c.id+'">Details</button>')+'</div></div></article>';
+}
+
+// Original Canvas-based diagrams: intentionally schematic, not measured cell-line anatomy.
+function ellipse(ctx,x,y,rx,ry,fill,stroke,angle=0,width=2) {
+  ctx.beginPath();ctx.ellipse(x,y,rx,ry,angle,0,Math.PI*2);
+  if(fill){ctx.fillStyle=fill;ctx.fill();}
+  if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=width;ctx.stroke();}
+}
+function line(ctx,points,color,width=3) {
+  ctx.beginPath();ctx.moveTo(...points[0]);points.slice(1).forEach(p=>ctx.lineTo(...p));ctx.strokeStyle=color;ctx.lineWidth=width;ctx.lineCap="round";ctx.stroke();
+}
+function mitochondria(ctx,x,y,angle) {
+  ctx.save();ctx.translate(x,y);ctx.rotate(angle);
+  ellipse(ctx,0,0,38,16,"#f1c1bd","#bb797e");
+  ctx.beginPath();ctx.moveTo(-28,0);
+  for(let j=-24;j<=24;j+=12){ctx.quadraticCurveTo(j-4,-14,j+2,0);ctx.quadraticCurveTo(j+8,14,j+12,0);}
+  ctx.lineWidth=2;ctx.strokeStyle="#ad7277";ctx.stroke();ctx.restore();
+}
+function drawCell(ctx,c,x,y,scale=1,time=0,highlight="",labels=false) {
+  const isRound=c.id==="k562", tone=groupColors[c.group], ry=isRound?205:166;
+  ctx.save();ctx.translate(x,y);ctx.scale(scale,scale);
+  const grad=ctx.createRadialGradient(-80,-70,8,0,0,262);
+  grad.addColorStop(0,"#ffffff");grad.addColorStop(.37,tone);grad.addColorStop(1,c.group==="cancer"?"#74b7ae":c.group==="noncancer"?"#a69ad1":"#d7a0b1");
+  ctx.shadowColor="#1d416c38";ctx.shadowBlur=22;ctx.shadowOffsetY=9;
+  ellipse(ctx,0,0,245,ry,grad,"#598d99",0,4);ctx.shadowColor="transparent";
+  ellipse(ctx,0,0,236,ry-9,null,"#ffffff90",0,2);
+  // Cytoplasmic particles provide texture.
+  for(let i=0;i<100;i++){
+    let a=i*2.399963, r=Math.sqrt((i+.5)/100)*.90;
+    let px=Math.cos(a)*222*r,py=Math.sin(a)*(ry-10)*r;
+    ellipse(ctx,px,py,1.7+(i%3),1.5+(i%2),"#476f8a26");
+  }
+  // ER folds around the nucleus (simplified).
+  for(let i=0;i<4;i++){
+    ctx.beginPath();ctx.ellipse(-15,0,108+i*10,79+i*9,-.13,2.5,4.3);
+    ctx.strokeStyle="#6eafc7";ctx.lineWidth=6;ctx.stroke();
+    ctx.beginPath();ctx.ellipse(-15,0,103+i*10,75+i*9,.1,1.1,2.2);ctx.stroke();
+  }
+  // Nucleus with chromatin and nucleolus.
+  const ng=ctx.createRadialGradient(-25,-38,5,0,0,85);
+  ng.addColorStop(0,"#e1d6fe");ng.addColorStop(1,"#9a83c7");
+  ellipse(ctx,0,0,85,70,ng,"#74669e",0,3);
+  for(let k=0;k<14;k++){let a=k*2.3;ellipse(ctx,Math.cos(a)*51,Math.sin(a)*45,6,3,"#6f59ad55",null,a);}
+  ellipse(ctx,12,-10,24,19,"#7660a9","#604d96",-.2,2);
+  ellipse(ctx,4,-16,7,5,"#baabe6");
+  mitochondria(ctx,-135,80,-.55+(Math.sin(time)*.02));
+  mitochondria(ctx,140,22,.5);
+  mitochondria(ctx,-158,-42,-.65);
+  // Golgi: stacked curved membranes.
+  for(let i=0;i<5;i++){
+    ctx.beginPath();ctx.moveTo(105+i*3,-100+i*12);ctx.quadraticCurveTo(143,-67+i*12,171-i*2,-91+i*12);
+    ctx.strokeStyle=i%2?"#d39b60":"#ebbf86";ctx.lineWidth=7;ctx.lineCap="round";ctx.stroke();
+  }
+  ellipse(ctx,145,75,19,16,"#c6acd9","#9369b9");
+  ellipse(ctx,149,71,6,5,"#e5d2f0");
+  ellipse(ctx,187,-10,13,13,"#bce0ed","#6fa7bf");
+  ellipse(ctx,-185,51,11,10,"#bce0ed","#6fa7bf");
+  for(let j=0;j<12;j++){let a=j*2.2;ellipse(ctx,78+Math.cos(a)*23,105+Math.sin(a)*15,3.1,3.1,"#527995");}
+  if(highlight){
+    const o=organelles.find(t=>t.id===highlight);
+    if(o){
+      ctx.save();ctx.setLineDash([7,4]);
+      if(o.id==="membrane") ellipse(ctx,0,0,250,ry+5,null,"#23496b",0,4);
+      else ellipse(ctx,o.x,o.y,o.id==="nucleus"?90:28,o.id==="nucleus"?75:26,null,"#23496b",0,3);
+      ctx.restore();
+    }
+  }
+  if(labels){
+    const placements=[["membrane",-250,-125],["nucleus",4,-160],["golgi",235,-110],["mitochondrion",-234,160],["lysosome",231,125],["ribosome",65,168]];
+    ctx.font="bold 13px Segoe UI, Arial";ctx.textBaseline="middle";
+    for(const [id,lx,ly] of placements){
+      const o=organelles.find(q=>q.id===id);line(ctx,[[o.x,o.y],[lx,ly]],"#48627f",1.3);
+      const w=ctx.measureText(o.name).width+14;
+      ctx.fillStyle="#fffffff0";ctx.fillRect(lx-w/2,ly-11,w,22);ctx.fillStyle="#182b49";ctx.textAlign="center";ctx.fillText(o.name,lx,ly);
+    }
+  }
+  ctx.restore();
+}
+function renderMiniCanvases() {
+  document.querySelectorAll("canvas[data-cell-art]").forEach(canvas=>{
+    const c=getCell(canvas.dataset.cellArt), ctx=canvas.getContext("2d");
+    ctx.clearRect(0,0,canvas.width,canvas.height); drawCell(ctx,c,210,125,.49);
+  });
+}
+function drawHero() {
+  if(!cells.length)return;const cv=$("heroCanvas"),ctx=cv.getContext("2d");ctx.clearRect(0,0,cv.width,cv.height);
+  drawCell(ctx,getCell("k562"),215,205,.65);drawCell(ctx,getCell("rpe1"),500,195,.66);
+}
+function renderDashboard(){
+  if(!cells.length)return;
+  $("statTotal").textContent=cells.length;$("statCancer").textContent=cells.filter(c=>c.group==="cancer").length;
+  $("statOther").textContent=cells.filter(c=>c.group!=="cancer").length;$("statNotes").textContent=notes.length;
+  $("featured").innerHTML=[getCell("k562"),getCell("rpe1")].map(c=>cellCard(c)).join("");
+  renderMiniCanvases();drawHero();
+}
+function renderLibrary(){
+  const q=$("librarySearch").value.trim().toLowerCase(),group=$("categoryFilter").value,sort=$("sortFilter").value;
+  let result=cells.filter(c=>(group==="all"||c.group===group)&&(!$("favoritesOnly").checked||favorites.has(c.id))&&[c.name,c.id,c.tissue,c.kind,c.summary,c.focus,c.character].join(" ").toLowerCase().includes(q));
+  if(sort!=="default")result=[...result].sort((a,b)=>a[sort].localeCompare(b[sort]));
+  $("libraryCount").textContent=result.length+" of "+cells.length+" models";
+  $("cellGrid").innerHTML=result.map(c=>cellCard(c)).join("")||'<div class="empty">No cell models match your filters.</div>';
+  renderMiniCanvases();
+}
+function showDetails(id){
+  const c=getCell(id);$("dialogTitle").textContent=c.name;
+  $("dialogContent").innerHTML=cellCard(c,true)+'<p><strong>Classification:</strong> '+escapeHTML(c.kind)+'</p><p><strong>Morphology:</strong> '+escapeHTML(c.character)+' · '+escapeHTML(c.growth)+'</p><p><strong>Research context:</strong> '+escapeHTML(c.focus)+'</p><a class="text-link" href="'+escapeHTML(c.source)+'" target="_blank" rel="noopener">View scientific reference ↗</a>';
+  if(!$("cellDialog").open)$("cellDialog").showModal();renderMiniCanvases();
+}
+function selectOrganelle(id){
+  selectedOrg=id;const o=organelles.find(a=>a.id===id);
+  $("organelleDetails").innerHTML='<h3>'+escapeHTML(o.name)+'</h3><p>'+escapeHTML(o.description)+'</p>';
+  $("organelleList").querySelectorAll("button").forEach(b=>{b.classList.toggle("active",b.dataset.org===id);b.setAttribute("aria-pressed",String(b.dataset.org===id));});
+  drawViewer(performance.now());
+}
+function refreshViewer(){
+  if(!cells.length)return;const c=getCell($("viewerCell").value);
+  $("viewerTitle").textContent=c.name;
+  $("viewerSubtitle").textContent=c.character+" · "+c.growth;
+  $("viewerBadge").textContent=groupNames[c.group];$("viewerBadge").style.background=groupColors[c.group];
+  $("viewerDescription").textContent=c.summary;$("viewerFocus").textContent=c.focus;
+  $("viewerSource").href=c.source;drawViewer(performance.now());
+}
+function drawViewer(now){
+  if(!cells.length)return;const cv=$("cellCanvas"),ctx=cv.getContext("2d"),c=getCell($("viewerCell").value);
+  ctx.clearRect(0,0,cv.width,cv.height);
+  const bob=playingViewer&&settings.animations?Math.sin(now/1600)*3:0;
+  drawCell(ctx,c,380,260+bob,.9*zoom,now/1000,selectedOrg,$("showLabels").checked);
+}
+function renderCompare(){
+  if(!cells.length)return;const a=getCell($("compareA").value),b=getCell($("compareB").value);
+  $("compareCardA").innerHTML=cellCard(a,true);$("compareCardB").innerHTML=cellCard(b,true);
+  const fields=[["Classification","kind"],["Category","group"],["Tissue / origin","tissue"],["Morphology","character"],["Growth form","growth"],["Research context","focus"]];
+  $("comparisonTable").innerHTML='<thead><tr><th>Characteristic</th><th>'+escapeHTML(a.name)+'</th><th>'+escapeHTML(b.name)+'</th></tr></thead><tbody>'+fields.map(([label,key])=>'<tr><th>'+label+'</th><td>'+escapeHTML(key==="group"?groupNames[a[key]]:a[key])+'</td><td>'+escapeHTML(key==="group"?groupNames[b[key]]:b[key])+'</td></tr>').join("")+'</tbody>';
+  renderMiniCanvases();
+}
+function setPhase(index){
+  phaseIndex=(index+phases.length)%phases.length;const p=phases[phaseIndex];
+  $("phaseTitle").textContent=p.title;$("phaseCount").textContent=(phaseIndex+1)+" / 4";
+  $("phaseDetails").innerHTML='<h3>'+escapeHTML(p.title)+'</h3><p>'+escapeHTML(p.description)+'</p>';
+  $("phaseProgress").style.width=(phaseIndex+1)*25+"%";
+  $("phaseList").querySelectorAll("button").forEach((b,i)=>{b.classList.toggle("active",i===phaseIndex);b.setAttribute("aria-pressed",String(i===phaseIndex));});
+  phaseStart=performance.now();drawCycle(phaseStart);
+}
+function drawCycle(now){
+  if(!cells.length)return;const c=getCell("rpe1"),cv=$("cycleCanvas"),ctx=cv.getContext("2d");ctx.clearRect(0,0,cv.width,cv.height);
+  const t=settings.animations&&timer?Math.sin((now-phaseStart)/450)*.012:0;
+  if(phaseIndex===3){drawCell(ctx,c,225,225,.55+t);drawCell(ctx,c,535,225,.55+t);}
+  else{
+    let scale=[.68,.76,.85][phaseIndex]+t;drawCell(ctx,c,380,225,scale);
+    if(phaseIndex===1||phaseIndex===2){
+      // Generic chromosome-copy symbol over the conceptual nucleus (not microscopy).
+      ctx.save();ctx.translate(380,225);ctx.strokeStyle="#5c487f";ctx.lineWidth=4;ctx.lineCap="round";
+      for(let i=0;i<3;i++){let x=-25+i*24;line(ctx,[[x-5,-10],[x+5,10]],"#5c487f",4);line(ctx,[[x+5,-10],[x-5,10]],"#5c487f",4);}
+      ctx.restore();
+    }
+  }
+}
+function stopCycle(){if(timer){clearInterval(timer);timer=null;}$("playCycle").textContent="▷ Play cycle";}
+function startCycle(){stopCycle();$("playCycle").textContent="⏸ Pause cycle";timer=setInterval(()=>setPhase(phaseIndex+1),Number($("cycleSpeed").value));}
+function displayNotes(){
+  const q=$("noteSearch").value.toLowerCase().trim();
+  $("noteCount").textContent=notes.length;
+  const shown=notes.filter(n=>[n.title,n.body,getCell(n.cell)?.name].join(" ").toLowerCase().includes(q));
+  $("noteList").innerHTML=shown.map(n=>'<div class="note-card"><header><h3>'+escapeHTML(n.title)+'</h3><button class="delete-note" data-action="delete-note" data-id="'+n.id+'" title="Delete observation" aria-label="Delete observation">×</button></header><small>'+escapeHTML(getCell(n.cell)?.name)+' · '+escapeHTML(new Date(n.created).toLocaleString())+'</small><p>'+escapeHTML(n.body)+'</p></div>').join("")||'<div class="empty">'+(q?"No matching notes.":"No observations yet. Add your first note.")+'</div>';
+}
+async function loadNotes(){
+  try{notes=await api("/api/notes");displayNotes();renderDashboard();renderAnalytics();}
+  catch(e){notify("Could not load notes: "+e.message);}
+}
+function barRows(items,max){
+  return items.map(([label,value,color])=>'<div class="bar-row"><div class="bar-label"><span>'+escapeHTML(label)+'</span><b>'+value+'</b></div><div class="bar-track"><div class="bar-fill" style="width:'+Math.round(max?value/max*100:0)+'%;background:'+color+'"></div></div></div>').join("");
+}
+function renderAnalytics(){
+  if(!cells.length)return;
+  const counts=Object.keys(groupNames).map(g=>[groupNames[g],cells.filter(c=>c.group===g).length,groupColors[g]]);
+  $("analyticsStats").innerHTML=stat("◉","teal",cells.length,"Catalogue models")+stat("♥","pink",[...favorites].filter(id=>cells.some(c=>c.id===id)).length,"Favourites")+stat("✎","lavender",notes.length,"Observations")+stat("▤","powder",new Set(cells.map(c=>c.tissue)).size,"Tissue / origin labels");
+  $("categoryChart").innerHTML=barRows(counts,cells.length);
+  const noteCounts=cells.map(c=>[c.name,notes.filter(n=>n.cell===c.id).length,groupColors[c.group]]).filter(x=>x[1]>0).sort((a,b)=>b[1]-a[1]);
+  $("noteChart").innerHTML=noteCounts.length?barRows(noteCounts,Math.max(...noteCounts.map(x=>x[1]))):'<div class="empty">Save observations to populate this chart.</div>';
+}
+function csv(rows){
+  return rows.map(row=>row.map(value=>{let s=String(value??"");if(/^[=+\-@\t\r]/.test(s))s="'"+s;return '"'+s.replace(/"/g,'""')+'"';}).join(",")).join("\r\n");
+}
+function download(name,content,type){
+  const url=URL.createObjectURL(new Blob([content],{type}));
+  const a=document.createElement("a");a.href=url;a.download=name;document.body.append(a);a.click();a.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),1000);notify("Download prepared");
+}
+function exportData(type){
+  if(type==="cells")download("cellverse-catalogue.csv",csv([["Cell","Category","Classification","Tissue","Morphology","Growth","Description","Research context","Reference"],...cells.map(c=>[c.name,groupNames[c.group],c.kind,c.tissue,c.character,c.growth,c.summary,c.focus,c.source])]),"text/csv;charset=utf-8");
+  if(type==="notes")download("cellverse-notes.csv",csv([["Cell","Title","Observation","Created"],...notes.map(n=>[getCell(n.cell).name,n.title,n.body,n.created])]),"text/csv;charset=utf-8");
+  if(type==="report")download("cellverse-report.txt",["CELLVERSE EDUCATIONAL WORKSPACE REPORT","Created: "+new Date().toLocaleString(),"Catalogue models: "+cells.length,"Cancer-derived: "+cells.filter(c=>c.group==="cancer").length,"Non-tumour-derived / primary: "+cells.filter(c=>c.group==="noncancer").length,"Transformed: "+cells.filter(c=>c.group==="transformed").length,"Saved observations: "+notes.length,"","Observations:",...notes.map(n=>getCell(n.cell).name+" | "+n.title+"\n"+n.body),"","Scope: educational only; no experimental or clinical predictions."].join("\n"),"text/plain;charset=utf-8");
+}
+function applySettings(){
+  document.documentElement.dataset.theme=settings.theme;
+  document.documentElement.dataset.animation=settings.animations?"on":"off";
+  document.documentElement.style.fontSize=settings.font+"px";
+  $("themeSetting").value=settings.theme;$("animationSetting").checked=settings.animations;$("fontSetting").value=settings.font;
+  $("themeQuick").textContent=settings.theme==="dark"?"☀":"☾";
+  writeStorage("cellverse-settings",settings);drawViewer(performance.now());drawCycle(performance.now());
+}
+function renderGlossary(){
+  const q=$("glossarySearch").value.toLowerCase().trim();
+  $("glossaryList").innerHTML=glossary.filter(([a,b])=>(a+" "+b).toLowerCase().includes(q)).map(([a,b])=>'<div class="glossary-item"><b>'+escapeHTML(a)+'</b><p>'+escapeHTML(b)+'</p></div>').join("")||'<div class="empty">No matching term.</div>';
+}
+function closeMenu(){$("sidebar").classList.remove("open");$("menuBtn").setAttribute("aria-expanded","false");}
+function navigate(){
+  const page=location.hash.slice(1);
+  currentPage=Object.hasOwn(pageNames,page)?page:"dashboard";
+  document.querySelectorAll(".page").forEach(p=>p.hidden=p.id!==currentPage);
+  document.querySelectorAll("nav a[data-page]").forEach(a=>{const active=a.dataset.page===currentPage;a.classList.toggle("active",active);if(active)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current");});
+  $("crumb").textContent=pageNames[currentPage];document.title=pageNames[currentPage]+" · CellVerse";
+  if(currentPage!=="simulation")stopCycle();closeMenu();
+  if(currentPage==="viewer")refreshViewer();
+  if(currentPage==="compare")renderCompare();
+  if(currentPage==="analytics")renderAnalytics();
+  window.scrollTo(0,0);
+}
+function animate(now){
+  if(now-lastFrame>35){if(currentPage==="viewer"&&playingViewer&&settings.animations)drawViewer(now);if(currentPage==="simulation"&&timer&&settings.animations)drawCycle(now);lastFrame=now;}
+  requestAnimationFrame(animate);
+}
+function bindEvents(){
+  window.addEventListener("hashchange",navigate);
+  $("menuBtn").onclick=()=>{const open=$("sidebar").classList.toggle("open");$("menuBtn").setAttribute("aria-expanded",String(open));};
+  $("globalSearch").onsubmit=e=>{e.preventDefault();$("librarySearch").value=$("globalInput").value;$("categoryFilter").value="all";$("favoritesOnly").checked=false;renderLibrary();location.hash="library";};
+  $("themeQuick").onclick=()=>{settings.theme=settings.theme==="dark"?"light":"dark";applySettings();};
+  ["librarySearch","categoryFilter","sortFilter","favoritesOnly"].forEach(id=>$(id).addEventListener("input",renderLibrary));
+  $("resetFilters").onclick=()=>{$("librarySearch").value="";$("categoryFilter").value="all";$("sortFilter").value="default";$("favoritesOnly").checked=false;renderLibrary();};
+  document.addEventListener("click",async e=>{
+    const action=e.target.closest("[data-action]");
+    if(action){const id=action.dataset.id;
+      if(action.dataset.action==="favorite")toggleFavorite(id);
+      if(action.dataset.action==="details")showDetails(id);
+      if(action.dataset.action==="explore"){if($("cellDialog").open)$("cellDialog").close();$("viewerCell").value=id;refreshViewer();location.hash="viewer";}
+      if(action.dataset.action==="delete-note"&&confirm("Delete this saved observation?")){
+        try{await api("/api/notes/"+encodeURIComponent(id),{method:"DELETE"});await loadNotes();notify("Observation deleted");}catch(err){notify(err.message);}
+      }
+    }
+    const dl=e.target.closest("[data-download]");if(dl)exportData(dl.dataset.download);
+  });
+  $("closeDialog").onclick=()=>$("cellDialog").close();
+  $("viewerCell").onchange=refreshViewer;
+  $("viewerPlay").onclick=()=>{playingViewer=!playingViewer;$("viewerPlay").textContent=playingViewer?"⏸ Pause":"▷ Play";drawViewer(performance.now());};
+  function updateZoom(){zoom=Math.max(.7,Math.min(1.4,zoom));$("zoomValue").textContent=Math.round(zoom*100)+"%";drawViewer(performance.now());}
+  $("zoomIn").onclick=()=>{zoom+=.1;updateZoom();};$("zoomOut").onclick=()=>{zoom-=.1;updateZoom();};
+  $("resetViewer").onclick=()=>{zoom=1;playingViewer=true;$("viewerPlay").textContent="⏸ Pause";$("showLabels").checked=true;selectOrganelle("nucleus");updateZoom();};
+  $("showLabels").onchange=()=>drawViewer(performance.now());
+  $("organelleList").onclick=e=>{const b=e.target.closest("[data-org]");if(b)selectOrganelle(b.dataset.org);};
+  $("cellCanvas").onclick=e=>{
+    const cv=$("cellCanvas"),r=cv.getBoundingClientRect(),s=.9*zoom;
+    const x=((e.clientX-r.left)*cv.width/r.width-380)/s,y=((e.clientY-r.top)*cv.height/r.height-260)/s;
+    let near=[...organelles].sort((a,b)=>Math.hypot(x-a.x,y-a.y)-Math.hypot(x-b.x,y-b.y))[0];
+    if(Math.hypot(x-near.x,y-near.y)<65)selectOrganelle(near.id);
+  };
+  $("compareA").onchange=$("compareB").onchange=renderCompare;
+  $("swapCells").onclick=()=>{const temp=$("compareA").value;$("compareA").value=$("compareB").value;$("compareB").value=temp;renderCompare();};
+  $("phaseList").onclick=e=>{const b=e.target.closest("[data-phase]");if(b){stopCycle();setPhase(Number(b.dataset.phase));}};
+  $("prevPhase").onclick=()=>{stopCycle();setPhase(phaseIndex-1);};$("nextPhase").onclick=()=>{stopCycle();setPhase(phaseIndex+1);};
+  $("playCycle").onclick=()=>{if(timer)stopCycle();else startCycle();};$("resetCycle").onclick=()=>{stopCycle();setPhase(0);};
+  $("cycleSpeed").onchange=()=>{if(timer)startCycle();};
+  $("quizAnswer").onchange=()=>{$("quizFeedback").textContent=$("quizAnswer").value==="S"?"Correct! DNA is copied during the S phase.":$("quizAnswer").value?"Not quite. Review the S phase.":"";};
+  $("noteForm").onsubmit=async e=>{
+    e.preventDefault();const submit=e.currentTarget.querySelector("button[type=submit]");submit.disabled=true;
+    try{await api("/api/notes",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({cell:$("noteCell").value,title:$("noteTitle").value,body:$("noteBody").value})});$("noteTitle").value="";$("noteBody").value="";await loadNotes();notify("Observation saved");}
+    catch(err){notify(err.message);}finally{submit.disabled=false;}
+  };
+  $("noteSearch").oninput=displayNotes;$("libraryExport").onclick=()=>exportData("cells");$("notesExport").onclick=()=>exportData("notes");$("reportExport").onclick=()=>exportData("report");
+  $("themeSetting").onchange=e=>{settings.theme=e.target.value;applySettings();};
+  $("animationSetting").onchange=e=>{settings.animations=e.target.checked;applySettings();};
+  $("fontSetting").onchange=e=>{settings.font=Number(e.target.value);applySettings();};
+  $("resetSettings").onclick=()=>{settings={...defaultSettings};applySettings();notify("Default settings restored");};
+  $("glossarySearch").oninput=renderGlossary;
+}
+async function init(){
+  try{
+    cells=await api("/api/cells");
+    options("viewerCell","k562");options("compareA","k562");options("compareB","rpe1");options("noteCell","k562");
+    $("organelleList").innerHTML=organelles.map(o=>'<button data-org="'+o.id+'" aria-pressed="false"><span class="organelle-dot" style="background:'+o.color+'"></span>'+escapeHTML(o.name)+'</button>').join("");
+    $("phaseList").innerHTML=phases.map((p,i)=>'<button data-phase="'+i+'" aria-pressed="false">'+escapeHTML(p.title)+'</button>').join("");
+    bindEvents();applySettings();renderDashboard();renderLibrary();refreshViewer();selectOrganelle("nucleus");renderCompare();renderGlossary();setPhase(0);navigate();await loadNotes();requestAnimationFrame(animate);
+  }catch(e){
+    $("dashboard").hidden=false;
+    $("featured").innerHTML='<div class="notice"><b>Backend unavailable.</b> Open the project in VS Code, run python app.py, then open http://127.0.0.1:8000 in your browser (not the HTML file directly).</div>';
+    console.error(e);notify("Run the Python server to load CellVerse.");
+  }
+}
+init();
+
+
+==========================================================================
+FILE: research.js
+==========================================================================
+"use strict";
+(() => {
+  const E = id => document.getElementById(id);
+  const f = (v,n=4) => Number.isFinite(Number(v)) ? Number(v).toFixed(n) : "—";
+  const pct = v => Number.isFinite(Number(v)) ? (Number(v)*100).toFixed(2)+"%" : "—";
+  const esc = v => String(v ?? "").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+  async function request(path) {
+    const r = await fetch(path,{cache:"no-store"});
+    const data = await r.json();
+    if (!r.ok) throw new Error(data.error || "Request failed");
+    return data;
+  }
+  function table(headers,rows) {
+    return "<table><thead><tr>"+headers.map(v=>"<th>"+esc(v)+"</th>").join("")+"</tr></thead><tbody>"+
+      rows.map(r=>"<tr>"+r.map(v=>"<td>"+esc(v)+"</td>").join("")+"</tr>").join("")+"</tbody></table>";
+  }
+  function stats(target,items) {
+    E(target).innerHTML=items.map(([name,value])=>'<div class="cv-stat"><small>'+esc(name)+'</small><b>'+esc(value)+'</b></div>').join("");
+  }
+  function bars(items) {
+    const max=Math.max(.001,...items.map(x=>x[1]));
+    return items.map(([name,value])=>'<div class="cv-metric-bar"><small>'+esc(name)+'</small><div class="cv-metric-track"><span style="width:'+100*value/max+'%"></span></div><b>'+f(value)+'</b></div>').join("");
+  }
+  let targets=[], result=null, selected=null, reveal=false, page=0, loading=false, generation=0;
+  const perPage=30;
+  const threshold=()=>Number(E("cv-threshold").value);
+  const direction=v=> v>threshold()?"higher":v< -threshold()?"lower":"small";
+  const color=v=>({higher:"#A8DDD3",lower:"#F5C6D6",small:"#D8C9F0"}[direction(v)]);
+  const nameDirection=v=>({higher:"Higher",lower:"Lower",small:"Small change"}[direction(v)]);
+  function filterTargets(){
+    const q=E("cv-search").value.toLowerCase(), select=E("cv-target"), old=select.value;
+    select.replaceChildren();
+    targets.filter(t=>t.label.toLowerCase().includes(q)).forEach(t=>{
+      const opt=document.createElement("option");opt.value=t.id;opt.textContent=t.label;select.append(opt);
+    });
+    if([...select.options].some(x=>x.value===old))select.value=old;
+    select.disabled=loading||!select.options.length;
+    E("cv-run").disabled=loading||!select.options.length;
+  }
+  async function loadTargets(){
+    if(loading)return;
+    loading=true;E("cv-load").disabled=true;filterTargets();
+    E("cv-status").textContent="Loading and validating dataset profiles…";
+    try{
+      targets=await request("/api/crispri/targets");
+      E("cv-status").textContent=targets.length+" matching held-out perturbations ready.";
+      await evaluateModel();
+    }catch(e){targets=[];E("cv-status").textContent=e.message;}
+    finally{loading=false;E("cv-load").disabled=false;filterTargets();}
+  }
+  async function evaluateModel(){
+    const out=E("cv-global-metrics");
+    out.textContent="Computing held-out metrics…";
+    E("cv-eval").disabled=true;
+    try{
+      const m=await request("/api/crispri/metrics");
+      out.innerHTML='<div class="cv-stats">'+[
+        ["Shared features",m.shared_genes],["Matching perturbations",m.matching_perturbations],
+        ["Training targets",m.train_perturbations],["Test targets",m.test_perturbations],
+        ["Model RMSE",f(m.rmse)],["Model MAE",f(m.mae)]
+      ].map(([n,v])=>'<div class="cv-stat"><small>'+esc(n)+'</small><b>'+esc(v)+'</b></div>').join("")+'</div><h3>RMSE comparison (lower is better)</h3>'+
+        bars([["Model",m.rmse],["No change",m.no_change_rmse],["Training mean",m.mean_baseline_rmse],["Copy source",m.source_copy_rmse]])+
+        '<p>'+esc(m.limitation)+'</p>';
+    }catch(e){out.textContent=e.message;}finally{E("cv-eval").disabled=false;}
+  }
+  async function run(){
+    if(loading||!E("cv-target").value)return;
+    const runId=++generation, target=E("cv-target").value;
+    loading=true;E("cv-load").disabled=true;filterTargets();E("cv-export").disabled=true;E("cv-results").hidden=true;
+    E("cv-status").textContent="Calculating response using trained coefficients…";
+    try{
+      const data=await request("/api/crispri/simulate?target="+encodeURIComponent(target));
+      if(runId!==generation)return;
+      result=data;reveal=false;selected=data.genes[0];page=0;E("cv-readout-search").value="";E("cv-direction").value="all";
+      E("cv-results").hidden=false;
+      E("cv-status").textContent="Prediction complete: "+data.genes.length+" measured shared features.";
+      E("cv-result-title").textContent=data.target+" · "+data.target_id;
+      E("cv-verify").textContent=data.target_response?
+        "Target's own measured K-562 control-relative score: "+f(data.target_response.source)+". The observed RPE-1 value is available after reveal.":
+        "Selected target itself is not among the shared expression readout features.";
+      E("cv-export").disabled=false;
+      render();
+    }catch(e){if(runId===generation)E("cv-status").textContent=e.message;}
+    finally{loading=false;E("cv-load").disabled=false;filterTargets();}
+  }
+  function render(){
+    if(!result)return;
+    E("cv-threshold-value").textContent=threshold().toFixed(2);
+    const counts={higher:0,lower:0,small:0};
+    result.genes.forEach(g=>counts[direction(g.predicted)]++);
+    stats("cv-stats",[["Higher",counts.higher],["Lower",counts.lower],["Small change",counts.small],["Total shared features",result.genes.length]]);
+    E("cv-reveal").textContent=reveal?"Hide observed response":"Reveal observed response";
+    renderGalaxy();renderDetail();renderHeat();renderTable();renderEvaluation();
+  }
+  function renderGalaxy(){
+    const root=E("cv-galaxy");root.replaceChildren();
+    const center=document.createElement("div");center.className="cv-center";center.textContent=result.target;root.append(center);
+    const genes=result.genes.slice(0,12).filter(g=>g.id!==result.target_id);
+    const scale=Math.max(.001,...genes.map(g=>Math.abs(g.predicted)));
+    genes.forEach((g,i)=>{
+      const a=i*2*Math.PI/genes.length-Math.PI/2;
+      const b=document.createElement("button");b.className="cv-node";b.textContent=g.gene;
+      b.title=g.gene+" · "+f(g.predicted);b.setAttribute("aria-label",b.title);
+      b.setAttribute("aria-pressed",String(selected?.id===g.id));
+      b.style.left=(50+36*Math.cos(a))+"%";b.style.top=(50+35*Math.sin(a))+"%";
+      b.style.setProperty("--node-color",color(g.predicted));
+      b.style.setProperty("--node-size",(40+22*Math.abs(g.predicted)/scale)+"px");
+      b.onclick=()=>{selected=g;renderGalaxy();renderDetail();};
+      root.append(b);
+    });
+  }
+  function renderDetail(){
+    if(!selected)return;
+    E("cv-before-value").textContent=f(selected.before);
+    E("cv-after-value").textContent=f(selected.predicted);
+    E("cv-gene-detail").innerHTML="<h3>"+esc(selected.gene)+"</h3><small>"+esc(selected.id)+"</small><p>Measured K-562: "+f(selected.source)+" · Predicted RPE-1: "+f(selected.predicted)+"</p>"+
+      (reveal?"<p>Observed RPE-1: "+f(selected.observed)+" · Absolute error: "+f(Math.abs(selected.predicted-selected.observed))+"</p>":"")+
+      "<p>Model calculation: "+f(selected.source)+" × "+f(selected.slope)+" + "+f(selected.intercept)+" = "+f(selected.predicted)+"</p>";
+    for(const id of ["cv-before-cell","cv-after-cell"]){
+      const cv=E(id), ctx=cv.getContext("2d");ctx.clearRect(0,0,cv.width,cv.height);
+      // Reuse original schematic cell art; no measured morphological claim.
+      if(typeof drawCell==="function" && typeof getCell==="function"){
+        drawCell(ctx,getCell("rpe1"),cv.width/2,cv.height/2,.38,0,"",false);
+      }
+    }
+  }
+  function renderHeat(){
+    const gs=result.genes.slice(0,12);
+    const profiles=[["Control","before"],["K-562 measured","source"],["RPE-1 predicted","predicted"]];
+    if(reveal)profiles.push(["RPE-1 observed","observed"]);
+    const max=Math.max(.001,...gs.flatMap(g=>profiles.map(([,key])=>Math.abs(g[key]))));
+    function shade(v){
+      if(Math.abs(v)<1e-8)return "#e6def4";
+      return v>0?"rgba(74,180,153,"+(.15+.72*Math.abs(v)/max)+")":"rgba(226,110,151,"+(.15+.72*Math.abs(v)/max)+")";
+    }
+    E("cv-heat").innerHTML='<table class="cv-heat"><thead><tr><th>Profile</th>'+gs.map(g=>"<th>"+esc(g.gene)+"</th>").join("")+"</tr></thead><tbody>"+
+      profiles.map(([name,key])=>"<tr><th>"+esc(name)+"</th>"+gs.map(g=>'<td style="background:'+shade(g[key])+'" title="'+esc(g.id)+": "+f(g[key])+'">'+f(g[key],2)+"</td>").join("")+"</tr>").join("")+"</tbody></table>";
+  }
+  function renderTable(){
+    if(!result)return;
+    const q=E("cv-readout-search").value.toLowerCase(), filter=E("cv-direction").value;
+    const rows=result.genes.filter(g=>(g.gene+" "+g.id).toLowerCase().includes(q)&&(filter==="all"||direction(g.predicted)===filter));
+    page=Math.max(0,Math.min(page,Math.ceil(rows.length/perPage)-1));
+    const shown=rows.slice(page*perPage,(page+1)*perPage);
+    E("cv-table-count").textContent=rows.length+" matching genes · Showing "+(rows.length?page*perPage+1:0)+"–"+Math.min((page+1)*perPage,rows.length);
+    E("cv-table").replaceChildren();
+    shown.forEach(g=>{
+      const tr=document.createElement("tr"), td=tr.insertCell(), b=document.createElement("button");
+      b.textContent=g.gene;b.className="btn secondary";b.title=g.id;
+      b.onclick=()=>{selected=g;renderDetail();renderGalaxy();};
+      td.append(b);
+      [f(g.before),f(g.source),f(g.predicted),reveal?f(g.observed):"Hidden",nameDirection(g.predicted)].forEach(v=>tr.insertCell().textContent=v);
+      E("cv-table").append(tr);
+    });
+    E("cv-prev").disabled=page===0;E("cv-next").disabled=(page+1)*perPage>=rows.length;
+  }
+  function renderEvaluation(){
+    if(!reveal){
+      E("cv-validation").textContent="Reveal the recorded RPE-1 response to evaluate the selected perturbation.";
+      E("cv-model-errors").replaceChildren();return;
+    }
+    const agreement=result.genes.filter(g=>direction(g.predicted)===direction(g.observed)).length;
+    E("cv-validation").textContent="Observed responses are evaluation references. Direction agreement uses the display threshold, not a statistical test.";
+    stats("cv-model-errors",[["RMSE",f(result.rmse)],["MAE",f(result.mae)],["Direction agreement",pct(agreement/result.genes.length)]]);
+  }
+  function reset(){
+    generation++;result=null;selected=null;reveal=false;page=0;E("cv-results").hidden=true;E("cv-export").disabled=true;E("cv-status").textContent="Results cleared.";
+  }
+  function exportResults(){
+    if(!result)return;
+    const rows=[["target_id","gene_id","gene","control_relative","k562_measured","rpe1_predicted","rpe1_observed","slope","intercept"],...result.genes.map(g=>[result.target_id,g.id,g.gene,g.before,g.source,g.predicted,g.observed,g.slope,g.intercept])];
+    const csv=rows.map(r=>r.map(v=>'"'+String(v).replaceAll('"','""')+'"').join(",")).join("\n");
+    const url=URL.createObjectURL(new Blob([csv],{type:"text/csv;charset=utf-8"}));
+    const a=document.createElement("a");a.href=url;a.download="cellverse_perturbation_"+result.target_id+".csv";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+  }
+  async function refreshML(){
+    E("ml-refresh").disabled=true;E("ml-status").textContent="Loading saved source-classification results…";
+    try{
+      const d=await request("/api/ml/dashboard"), m=d.metrics;
+      stats("ml-stats",[["Test accuracy",pct(m.test_accuracy)],["Balanced accuracy",pct(m.test_balanced_accuracy)],["Macro F1",f(m.test_macro_f1,3)]]);
+      E("ml-info").innerHTML=table(["Field","Value"],[["Task",m.task],["Records",m.records],["Shared features",m.shared_features],["Features used",m.features_used],["Training / validation / test",m.train_records+" / "+m.validation_records+" / "+m.test_records]])+"<p>"+esc(m.limitation)+"</p>";
+      E("ml-confusion").innerHTML=table(["Actual / predicted",...m.confusion_labels],m.confusion_matrix.map((r,i)=>[m.confusion_labels[i],...r]));
+      E("ml-active").innerHTML=table(["Round","Labeled","Active balanced accuracy","Random balanced accuracy"],m.active_learning.map(x=>[x.round,x.labeled_records,pct(x.active_validation_balanced_accuracy),pct(x.random_validation_balanced_accuracy)]));
+      E("ml-examples").innerHTML=table(["Record","Known source","Predicted source","Scores"],d.samples.map(x=>[x.record,x.known_source,x.predicted_source,Object.entries(x.model_scores).map(([k,v])=>k+": "+pct(v)).join("; ")]));
+      E("ml-status").textContent="Saved model results loaded successfully.";
+    }catch(e){
+      E("ml-status").textContent=e.message;
+      E("ml-stats").replaceChildren();
+    }finally{E("ml-refresh").disabled=false;}
+  }
+  E("cv-load").onclick=loadTargets;E("cv-search").oninput=filterTargets;E("cv-run").onclick=run;
+  E("cv-reset").onclick=reset;E("cv-export").onclick=exportResults;E("cv-eval").onclick=evaluateModel;
+  E("cv-threshold").oninput=render;E("cv-reveal").onclick=()=>{reveal=!reveal;render();};
+  E("cv-readout-search").oninput=E("cv-direction").onchange=()=>{page=0;renderTable();};
+  E("cv-prev").onclick=()=>{page--;renderTable();};E("cv-next").onclick=()=>{page++;renderTable();};
+  E("ml-refresh").onclick=refreshML;
+  function onPage(){if(location.hash==="#ml")refreshML();}
+  window.addEventListener("hashchange",onPage);onPage();
+})();
+
+
+==========================================================================
+FILE: app.py
+==========================================================================
+"""CellVerse unified local server. Install requirements for dataset analysis."""
+import json
+import sqlite3
+import re
+from datetime import datetime, timezone
+from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+from urllib.parse import urlsplit, parse_qs
+
+ROOT = Path(__file__).resolve().parent
+DB = ROOT / "cellverse.db"
+
+def model(id, name, group, kind, tissue, character, growth, summary, focus, source):
+    return dict(id=id, name=name, group=group, kind=kind, tissue=tissue,
+                character=character, growth=growth, summary=summary, focus=focus,
+                source=source)
+
+CELLS = [
+    model("k562","K-562","cancer","Cancer cell line","Blood / myeloid lineage",
+          "Rounded","Suspension","Established from a patient with chronic myeloid leukaemia in blast phase.",
+          "Blood cancer biology and cellular signalling.","https://www.cellosaurus.org/CVCL_0004"),
+    model("rpe1","hTERT RPE-1","noncancer","Telomerase-immortalised line","Retinal pigment epithelium",
+          "Epithelial-like","Adherent","An immortalised, non-tumour-derived retinal cell model; not identical to primary retinal tissue.",
+          "Cell division and cilia biology.","https://www.cellosaurus.org/CVCL_4388"),
+    model("hela","HeLa","cancer","Cancer cell line","Cervix",
+          "Epithelial-like","Adherent","A cell line originating from cervical cancer tissue.",
+          "Cell cycle and cancer biology.","https://www.cellosaurus.org/CVCL_0030"),
+    model("mcf7","MCF-7","cancer","Cancer cell line","Breast",
+          "Epithelial-like","Adherent","A breast cancer-derived epithelial cell model.",
+          "Breast cancer and hormone signalling.","https://www.cellosaurus.org/CVCL_0031"),
+    model("a549","A549","cancer","Cancer cell line","Lung",
+          "Epithelial-like","Adherent","Human lung carcinoma-derived cell model.",
+          "Lung cancer and epithelial biology.","https://www.cellosaurus.org/CVCL_0023"),
+    model("hct116","HCT 116","cancer","Cancer cell line","Colon",
+          "Epithelial-like","Adherent","A colorectal cancer-derived cell line.",
+          "Cancer genetics and cell signalling.","https://www.cellosaurus.org/CVCL_0291"),
+    model("u87","U-87MG Uppsala","cancer","Cancer cell line","Brain",
+          "Glial-like","Adherent","The original Uppsala glioblastoma line. It differs from the widely distributed U-87MG ATCC line.",
+          "Brain tumour biology and model identity.","https://www.cellosaurus.org/CVCL_GP63"),
+    model("mrc5","MRC-5","noncancer","Finite diploid cell line","Lung",
+          "Fibroblast-like","Adherent","A human lung fibroblast model with a finite proliferative lifespan.",
+          "Cellular ageing and connective tissue biology.","https://www.cellosaurus.org/CVCL_0440"),
+    model("huvec","HUVEC","noncancer","Primary cell type","Umbilical vein",
+          "Endothelial-like","Adherent","Endothelial cells from umbilical veins; a primary cell type rather than one fixed cell line.",
+          "Blood vessel lining and endothelial biology.","https://www.ncbi.nlm.nih.gov/mesh/68061307"),
+    model("hdf","HDF","noncancer","Primary cell type","Skin dermis",
+          "Fibroblast-like","Adherent","Human dermal fibroblasts contribute to the skin's connective tissue and extracellular matrix.",
+          "Skin structure and connective tissue biology.","https://www.ncbi.nlm.nih.gov/mesh/?term=fibroblasts"),
+    model("hacat","HaCaT","noncancer","Spontaneously immortalised line","Skin epidermis",
+          "Keratinocyte-like","Adherent","An immortalised, non-tumour-derived skin cell model with genetic alterations.",
+          "Keratinocyte differentiation and skin biology.","https://www.cellosaurus.org/CVCL_0038"),
+    model("hek293","HEK293","transformed","Transformed immortalised line","Embryonic kidney-derived",
+          "Epithelial-like","Adherent","A transformed human embryonic kidney-derived line, distinct from normal primary cells.",
+          "General cell and molecular biology.","https://www.cellosaurus.org/CVCL_0045"),
+]
+IDS = {c["id"] for c in CELLS}
+
+def connect():
+    con = sqlite3.connect(DB)
+    con.row_factory = sqlite3.Row
+    con.execute("CREATE TABLE IF NOT EXISTS notes (id INTEGER PRIMARY KEY AUTOINCREMENT, cell TEXT NOT NULL, title TEXT NOT NULL, body TEXT NOT NULL, created TEXT NOT NULL)")
+    return con
+
+class Handler(SimpleHTTPRequestHandler):
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, directory=str(ROOT), **kwargs)
+
+    def json_response(self, data, status=200):
+        raw = json.dumps(data, ensure_ascii=False).encode("utf-8")
+        self.send_response(status)
+        self.send_header("Content-Type", "application/json; charset=utf-8")
+        self.send_header("Content-Length", str(len(raw)))
+        self.send_header("Cache-Control", "no-store")
+        self.end_headers()
+        self.wfile.write(raw)
+
+    def serve_animation(self):
+        # Serve the known local MP4; support browser byte ranges for seeking.
+        file = ROOT / "assets" / "gene_impact_animation.mp4"
+        length = file.stat().st_size
+        start, end, partial = 0, length - 1, False
+        range_header = self.headers.get("Range")
+        if range_header:
+            match = re.fullmatch(r"bytes=(\d*)-(\d*)", range_header.strip())
+            try:
+                if not match or not any(match.groups()):
+                    raise ValueError
+                first, last = match.groups()
+                if first:
+                    start = int(first)
+                    end = min(int(last), length-1) if last else length-1
+                else:
+                    start = max(0, length-int(last))
+                if start >= length or start > end:
+                    raise ValueError
+                partial = True
+            except ValueError:
+                self.send_response(416)
+                self.send_header("Content-Range", f"bytes */{length}")
+                self.send_header("Content-Length", "0")
+                self.end_headers()
+                return
+        self.send_response(206 if partial else 200)
+        self.send_header("Content-Type", "video/mp4")
+        self.send_header("Accept-Ranges", "bytes")
+        self.send_header("Content-Length", str(end-start+1))
+        if partial:
+            self.send_header("Content-Range", f"bytes {start}-{end}/{length}")
+        self.end_headers()
+        try:
+            with file.open("rb") as stream:
+                stream.seek(start)
+                remaining = end-start+1
+                while remaining:
+                    block=stream.read(min(remaining,65536))
+                    if not block:
+                        break
+                    self.wfile.write(block)
+                    remaining-=len(block)
+        except (BrokenPipeError, ConnectionResetError):
+            pass
+
+    def do_GET(self):
+        path = urlsplit(self.path).path
+        if path == "/api/cells":
+            return self.json_response(CELLS)
+        if path == "/api/notes":
+            with connect() as con:
+                notes = [dict(r) for r in con.execute("SELECT * FROM notes ORDER BY id DESC")]
+            return self.json_response(notes)
+        if path == "/api/health":
+            return self.json_response({"status": "ready", "mode": "educational"})
+        if path == "/api/ml/dashboard":
+            try:
+                metrics = json.loads((ROOT / "results" / "metrics.json").read_text(encoding="utf-8"))
+                samples = json.loads((ROOT / "results" / "sample_predictions.json").read_text(encoding="utf-8"))
+                return self.json_response({"metrics": metrics, "samples": samples})
+            except FileNotFoundError:
+                return self.json_response({"error": "Run python quick_ml.py to generate source-classification results."}, 404)
+            except (ValueError, OSError) as error:
+                return self.json_response({"error": str(error)}, 500)
+        if path in {"/api/crispri/targets", "/api/crispri/simulate", "/api/crispri/metrics"}:
+            try:
+                import crispri_lab as lab
+                if path == "/api/crispri/targets":
+                    return self.json_response(lab.targets())
+                if path == "/api/crispri/metrics":
+                    return self.json_response(lab.service()["metrics"])
+                target = parse_qs(urlsplit(self.path).query).get("target", [""])[0]
+                return self.json_response(lab.simulate(target))
+            except FileNotFoundError as error:
+                return self.json_response({"error": str(error)}, 404)
+            except ValueError as error:
+                return self.json_response({"error": str(error)}, 400)
+            except Exception as error:
+                return self.json_response({"error": str(error)}, 500)
+        if path == "/assets/gene_impact_animation.mp4":
+            return self.serve_animation()
+        if path in {"/", "/index.html", "/style.css", "/script.js", "/research.js",
+                    "/assets/gene_impact_poster.png"}:
+            return super().do_GET()
+        return self.json_response({"error": "Not found"}, 404)
+
+    def do_POST(self):
+        if urlsplit(self.path).path != "/api/notes":
+            return self.json_response({"error": "Not found"}, 404)
+        try:
+            length = int(self.headers.get("Content-Length", "0"))
+            if not 0 < length <= 25000:
+                raise ValueError
+            data = json.loads(self.rfile.read(length))
+            if not isinstance(data, dict):
+                raise ValueError
+            cell, title, body = (data.get(k) for k in ("cell", "title", "body"))
+            if not all(isinstance(x, str) for x in (cell, title, body)):
+                raise ValueError
+            title, body = title.strip(), body.strip()
+            if cell not in IDS or not 1 <= len(title) <= 100 or not 1 <= len(body) <= 5000:
+                raise ValueError
+        except (ValueError, TypeError, json.JSONDecodeError, UnicodeDecodeError):
+            return self.json_response({"error": "Choose a cell and enter a valid title and note."}, 400)
+        created = datetime.now(timezone.utc).isoformat(timespec="seconds")
+        with connect() as con:
+            cursor = con.execute("INSERT INTO notes(cell,title,body,created) VALUES (?,?,?,?)", (cell,title,body,created))
+            note = dict(id=cursor.lastrowid, cell=cell, title=title, body=body, created=created)
+        return self.json_response(note, 201)
+
+    def do_DELETE(self):
+        path = urlsplit(self.path).path
+        if not path.startswith("/api/notes/"):
+            return self.json_response({"error": "Not found"}, 404)
+        try:
+            note_id = int(path.rsplit("/", 1)[1])
+        except ValueError:
+            return self.json_response({"error": "Invalid note ID"}, 400)
+        with connect() as con:
+            deleted = con.execute("DELETE FROM notes WHERE id=?", (note_id,)).rowcount
+        return self.json_response({"deleted": bool(deleted)}, 200 if deleted else 404)
+
+if __name__ == "__main__":
+    # Local-only address. This prototype has no multi-user authentication.
+    with connect() as con:
+        pass
+    server = ThreadingHTTPServer(("127.0.0.1", 8000), Handler)
+    print("CellVerse is running: http://127.0.0.1:8000")
+    try:
+        server.serve_forever()
+    except KeyboardInterrupt:
+        print("\nServer stopped.")
+    finally:
+        server.server_close()
+
+
+==========================================================================
+FILE: crispri_lab.py
+==========================================================================
+"""Read-only analysis of normalized, recorded CRISPRi expression profiles.
+Predict RPE-1 control-centred expression from measured K-562 responses.
+Does not predict arbitrary knockdowns, molecular mechanisms, or clinical outcomes.
+"""
+from pathlib import Path
+from functools import lru_cache
+from threading import Lock
+import json
+import re
+import numpy as np
+
+ROOT = Path(__file__).resolve().parent
+MODEL = ROOT / "crispri_transfer_model.npz"
+FILES = ("K562_essential_normalized_bulk_01.h5ad",
+         "rpe1_normalized_bulk_01.h5ad")
+LIMITATION = ("Cross-cell regression: measured K-562 response is the input. "
+              "Only matching held-out target IDs are offered. RPE-1 observations "
+              "are used to evaluate predictions, not as prediction inputs. "
+              "Scores are control-centred normalized expression, not percentages. "
+              "No direct regulatory interactions or biological time course are inferred.")
+LOCK = Lock()
+
+def locate(name):
+    paths = list((ROOT / "datasets").rglob(name))
+    if len(paths) != 1:
+        raise FileNotFoundError(f"Expected exactly one {name} inside datasets; found {len(paths)}.")
+    return paths[0]
+
+def read_datasets():
+    import anndata as ad
+    return [ad.read_h5ad(locate(name)) for name in FILES]
+
+def extract_profiles(data, genes, allowed=None):
+    """Average replicate rows by annotated target and centre on control rows."""
+    if not data.var_names.is_unique:
+        raise ValueError("Dataset feature IDs must be unique.")
+    mat = data[:, genes].X
+    if hasattr(mat, "toarray"):
+        mat = mat.toarray()
+    mat = np.asarray(mat, dtype=np.float32)
+    if not np.isfinite(mat).all():
+        raise ValueError("Dataset contains non-finite expression values.")
+    controls, groups = [], {}
+    for i, name in enumerate(data.obs_names):
+        name = str(name)
+        if "non-targeting" in name.lower():
+            controls.append(i)
+            continue
+        ids = set(re.findall(r"ENSG\d+", name))
+        if len(ids) == 1:
+            target = next(iter(ids))
+            if allowed is None or target in allowed:
+                groups.setdefault(target, []).append(i)
+    if not controls:
+        raise ValueError("No explicit non-targeting control rows were found.")
+    base = mat[controls].mean(axis=0)
+    profiles = {key: mat[rows].mean(axis=0) - base for key, rows in groups.items()}
+    names = {}
+    if "gene_name" in data.var.columns:
+        for key, name in zip(data.var_names, data.var["gene_name"]):
+            if str(name).strip().lower() not in {"", "nan", "none", "<na>"}:
+                names[str(key)] = str(name)
+    return profiles, names, len(controls)
+
+def rmse(a, b):
+    return float(np.sqrt(np.mean((a-b)**2, dtype=np.float64)))
+
+def mae(a, b):
+    return float(np.mean(np.abs(a-b), dtype=np.float64))
+
+def fit_transfer(X, Y, regularization=0.1):
+    """Per-feature ridge regression with an unpenalized intercept."""
+    xm, ym = X.mean(axis=0), Y.mean(axis=0)
+    xc, yc = X-xm, Y-ym
+    slope = (xc*yc).mean(axis=0) / ((xc*xc).mean(axis=0)+regularization)
+    return slope, ym-slope*xm
+
+def train():
+    print("Loading supplied CRISPRi datasets...", flush=True)
+    k, r = read_datasets()
+    genes = sorted(set(k.var_names).intersection(r.var_names))
+    if not genes:
+        raise ValueError("No shared feature IDs.")
+    kp, _, kc = extract_profiles(k, genes)
+    rp, _, rc = extract_profiles(r, genes)
+    targets = sorted(set(kp).intersection(rp))
+    if len(targets) < 20:
+        raise ValueError("Too few matched perturbation IDs for an evaluation.")
+    X = np.stack([kp[t] for t in targets])
+    Y = np.stack([rp[t] for t in targets])
+    order = np.random.default_rng(42).permutation(len(targets))
+    split = int(len(targets)*.8)
+    train_idx, test_idx = order[:split], order[split:]
+    slope, intercept = fit_transfer(X[train_idx],Y[train_idx])
+    predicted = X[test_idx]*slope+intercept
+    actual = Y[test_idx]
+    report = {
+        "task": "K-562 to RPE-1 perturbation response transfer",
+        "shared_genes": len(genes),
+        "matching_perturbations": len(targets),
+        "train_perturbations": len(train_idx),
+        "test_perturbations": len(test_idx),
+        "control_rows_k562": kc, "control_rows_rpe1": rc,
+        "rmse": rmse(predicted,actual), "mae": mae(predicted,actual),
+        "no_change_rmse": rmse(np.zeros_like(actual),actual),
+        "mean_baseline_rmse": rmse(Y[train_idx].mean(axis=0),actual),
+        "source_copy_rmse": rmse(X[test_idx],actual),
+        "limitation": LIMITATION,
+    }
+    np.savez(MODEL, genes=np.array(genes), slope=slope, intercept=intercept,
+             training_targets=np.array(targets)[train_idx],
+             testing_targets=np.array(targets)[test_idx])
+    (ROOT/"results").mkdir(exist_ok=True)
+    (ROOT/"results"/"crispri_metrics.json").write_text(json.dumps(report,indent=2),encoding="utf-8")
+    print(json.dumps(report,indent=2))
+    print("Saved:", MODEL.name, flush=True)
+    return report
+
+@lru_cache(maxsize=1)
+def _service():
+    if not MODEL.is_file():
+        raise FileNotFoundError("Run python train_crispri_transfer.py first, or copy your existing trained NPZ file.")
+    with np.load(MODEL,allow_pickle=False) as z:
+        genes = z["genes"].astype(str).tolist()
+        slope = z["slope"]
+        intercept = z["intercept"]
+        tests = z["testing_targets"].astype(str).tolist()
+        trains = z["training_targets"].astype(str).tolist()
+    if not genes or len(set(genes)) != len(genes) or slope.shape != (len(genes),) or intercept.shape != slope.shape:
+        raise ValueError("Model and feature IDs are inconsistent.")
+    if not np.isfinite(slope).all() or not np.isfinite(intercept).all():
+        raise ValueError("Model has non-finite coefficients.")
+    if set(tests).intersection(trains):
+        raise ValueError("Training and test targets overlap. Retrain using the included script.")
+    k,r = read_datasets()
+    kp, kn, kc = extract_profiles(k,genes)
+    rp, rn, rc = extract_profiles(r,genes)
+    if not all(t in kp and t in rp for t in tests+trains):
+        raise ValueError("Model target labels do not match the datasets. Retrain the model.")
+    names = {**kn, **rn}
+    X = np.stack([kp[t] for t in tests])
+    Y = np.stack([rp[t] for t in tests])
+    prediction = X*slope+intercept
+    ymean = np.stack([rp[t] for t in trains]).mean(axis=0)
+    report = {"task":"K-562 to RPE-1 perturbation response transfer",
+              "shared_genes":len(genes),"matching_perturbations":len(trains)+len(tests),
+              "train_perturbations":len(trains),"test_perturbations":len(tests),
+              "control_rows_k562":kc,"control_rows_rpe1":rc,
+              "rmse":rmse(prediction,Y),"mae":mae(prediction,Y),
+              "no_change_rmse":rmse(np.zeros_like(Y),Y),
+              "mean_baseline_rmse":rmse(ymean,Y),"source_copy_rmse":rmse(X,Y),
+              "limitation":LIMITATION}
+    return {"genes":genes,"names":names,"slope":slope,"intercept":intercept,
+            "source":{t:kp[t] for t in tests},"observed":{t:rp[t] for t in tests},
+            "targets":sorted(tests),"metrics":report}
+
+def service():
+    with LOCK:
+        return _service()
+
+def targets():
+    s=service()
+    return [{"id":t,"label":f"{s['names'].get(t,t)} ({t})"} for t in s["targets"]]
+
+def simulate(target):
+    s=service()
+    if target not in s["source"]:
+        raise ValueError("Choose a supported held-out perturbation.")
+    source,actual=s["source"][target],s["observed"][target]
+    pred=source*s["slope"]+s["intercept"]
+    order=np.argsort(-np.abs(pred))
+    rows=[]
+    for i in order:
+        gene=s["genes"][i]
+        rows.append({"id":gene,"gene":s["names"].get(gene,gene),"before":0.0,
+                     "source":float(source[i]),"predicted":float(pred[i]),
+                     "observed":float(actual[i]),"slope":float(s["slope"][i]),
+                     "intercept":float(s["intercept"][i])})
+    own=next((row for row in rows if row["id"]==target),None)
+    return {"target":s["names"].get(target,target),"target_id":target,
+            "rmse":rmse(pred,actual),"mae":mae(pred,actual),
+            "genes":rows,"target_response":own,"limitation":LIMITATION}
+
+if __name__ == "__main__":
+    train()
+
+
+==========================================================================
+FILE: train_crispri_transfer.py
+==========================================================================
+"""Train the dataset-driven cross-cell regression using the supplied data."""
+from crispri_lab import train
+
+if __name__ == "__main__":
+    train()
+
+
+==========================================================================
+FILE: quick_ml.py
+==========================================================================
+"""CellVerse: a quick, local dataset-source classifier and active-learning demo.
+
+This is a computational demonstration on existing normalized pseudobulk
+expression records. It does not predict interventions, cancer diagnosis,
+treatment outcomes, or an individual cell's behavior.
+"""
+from pathlib import Path
+import json
+
+import joblib
+import numpy as np
+import pandas as pd
+from scipy.sparse import issparse
+from sklearn.impute import SimpleImputer
+from sklearn.linear_model import LogisticRegression
+from sklearn.metrics import (
+    accuracy_score, balanced_accuracy_score, classification_report,
+    confusion_matrix, f1_score,
+)
+from sklearn.model_selection import train_test_split
+from sklearn.pipeline import make_pipeline
+from sklearn.preprocessing import StandardScaler
+
+ROOT = Path(__file__).resolve().parent
+SEED = 42
+MAX_FEATURES = 1000
+CLASSES = ["K-562 source", "RPE-1 source"]
+FILES = [
+    "K562_essential_normalized_bulk_01.h5ad",
+    "rpe1_normalized_bulk_01.h5ad",
+]
+LIMITATION = (
+    "Labels are inferred from the two source filenames. Rows are existing "
+    "pseudobulk expression records, not individual cells. The row-level "
+    "split does not validate generalization to new experiments, cell lines, "
+    "or patients. This is not a virtual-cell response or cancer prediction model."
+)
+
+
+def locate_file(root, filename):
+    matches = list((root / "datasets").rglob(filename))
+    if len(matches) != 1:
+        raise SystemExit(f"Expected one {filename} in datasets; found {len(matches)}.")
+    return matches[0]
+
+
+def load_records(root):
+    import anndata as ad
+
+    paths = [locate_file(root, name) for name in FILES]
+    data = []
+    try:
+        for path in paths:
+            print(f"Reading {path.name} ...", flush=True)
+            data.append(ad.read_h5ad(path, backed="r"))
+
+        for a in data:
+            if not a.var_names.is_unique:
+                raise ValueError("Feature identifiers are not unique; inspect these files first.")
+
+        shared = sorted(set(data[0].var_names) & set(data[1].var_names))
+        if not shared:
+            raise ValueError("No matching feature identifiers between the files.")
+
+        # Random, reproducible feature subset; no outcome-driven selection.
+        rng = np.random.default_rng(SEED)
+        genes = sorted(rng.choice(shared, size=min(MAX_FEATURES, len(shared)), replace=False).tolist())
+        arrays, labels = [], []
+        for label, a in zip(CLASSES, data):
+            positions = a.var_names.get_indexer(genes)
+            matrix = np.empty((a.n_obs, len(genes)), dtype=np.float32)
+
+            # Read in chunks to avoid loading the complete matrix at once.
+            for start in range(0, a.n_obs, 256):
+                end = min(start + 256, a.n_obs)
+                block = a.X[start:end, :][:, positions]
+                if issparse(block):
+                    block = block.toarray()
+                matrix[start:end] = np.asarray(block, dtype=np.float32)
+            matrix[~np.isfinite(matrix)] = np.nan
+            arrays.append(matrix)
+            labels.extend([label] * a.n_obs)
+            print(f"  {a.n_obs} records, {a.n_vars} original features.", flush=True)
+
+        print(f"Common features: {len(shared)}; using {len(genes)}.", flush=True)
+        return np.vstack(arrays), np.asarray(labels), genes, len(shared)
+    finally:
+        for a in data:
+            a.file.close()
+
+
+def new_model():
+    # Existing data are normalized; no additional count normalization/log1p.
+    # Imputation and scaling are fitted on training records only.
+    return make_pipeline(
+        SimpleImputer(strategy="median"),
+        StandardScaler(),
+        LogisticRegression(max_iter=400, solver="liblinear", random_state=SEED),
+    )
+
+
+def active_learning(X, y, training, validation):
+    """Reveal already-known filename labels from a held-out training pool."""
+    seed, pool = train_test_split(
+        training, train_size=0.10, stratify=y[training], random_state=SEED
+    )
+    rng = np.random.default_rng(SEED)
+    selected = seed.copy()
+    random_selected = seed.copy()
+    active_pool = pool.copy()
+    random_pool = pool.copy()
+    rows = []
+    batch = min(40, len(pool) // 3)
+
+    for round_no in range(4):
+        active = new_model().fit(X[selected], y[selected])
+        random_model = new_model().fit(X[random_selected], y[random_selected])
+        rows.append({
+            "round": round_no,
+            "labeled_records": len(selected),
+            "active_validation_balanced_accuracy": balanced_accuracy_score(
+                y[validation], active.predict(X[validation])
+            ),
+            "random_validation_balanced_accuracy": balanced_accuracy_score(
+                y[validation], random_model.predict(X[validation])
+            ),
+        })
+        print(f"Active-learning demonstration: round {round_no}, {len(selected)} known labels.", flush=True)
+        if round_no == 3 or batch == 0:
+            break
+        # Select uncertain *record indices* only; never recommend interventions.
+        uncertainty = 1 - active.predict_proba(X[active_pool]).max(axis=1)
+        chosen = np.argsort(-uncertainty)[:batch]
+        selected = np.concatenate([selected, active_pool[chosen]])
+        active_pool = np.delete(active_pool, chosen)
+        random_chosen = rng.choice(len(random_pool), size=batch, replace=False)
+        random_selected = np.concatenate([random_selected, random_pool[random_chosen]])
+        random_pool = np.delete(random_pool, random_chosen)
+    return rows
+
+
+def run_model(root, X, y, genes, n_shared):
+    models_dir, results_dir = root / "models", root / "results"
+    models_dir.mkdir(exist_ok=True)
+    results_dir.mkdir(exist_ok=True)
+    indices = np.arange(len(y))
+    development, test = train_test_split(
+        indices, test_size=0.20, stratify=y, random_state=SEED
+    )
+    training, validation = train_test_split(
+        development, test_size=0.25, stratify=y[development], random_state=SEED
+    )
+    print("Training baseline model ...", flush=True)
+    model = new_model().fit(X[training], y[training])
+    predicted = model.predict(X[test])
+    probabilities = model.predict_proba(X[test])
+    report = {
+        "task": "Source-dataset classification (educational demonstration)",
+        "limitation": LIMITATION,
+        "records": int(len(y)),
+        "source_counts": {label: int((y == label).sum()) for label in CLASSES},
+        "shared_features": int(n_shared),
+        "features_used": len(genes),
+        "train_records": len(training),
+        "validation_records": len(validation),
+        "test_records": len(test),
+        "test_accuracy": float(accuracy_score(y[test], predicted)),
+        "test_balanced_accuracy": float(balanced_accuracy_score(y[test], predicted)),
+        "test_macro_f1": float(f1_score(y[test], predicted, average="macro")),
+        "confusion_labels": CLASSES,
+        "confusion_matrix": confusion_matrix(y[test], predicted, labels=CLASSES).tolist(),
+        "classification_report": classification_report(
+            y[test], predicted, labels=CLASSES, output_dict=True, zero_division=0
+        ),
+    }
+    joblib.dump({"pipeline": model, "feature_ids": genes, "task": report["task"], "limitation": LIMITATION},
+                models_dir / "cellverse_source_model.joblib")
+
+    report["active_learning"] = active_learning(X, y, training, validation)
+    pd.DataFrame(report["active_learning"]).to_csv(results_dir / "active_learning.csv", index=False)
+    with (results_dir / "metrics.json").open("w", encoding="utf-8") as out:
+        json.dump(report, out, indent=2, ensure_ascii=False)
+
+    examples = [
+        {"record": f"Held-out record {i + 1}", "known_source": str(y[idx]),
+         "predicted_source": str(predicted[i]),
+         "model_scores": {str(label): float(p) for label, p in zip(model.classes_, probabilities[i])}}
+        for i, idx in enumerate(test[:12])
+    ]
+    with (results_dir / "sample_predictions.json").open("w", encoding="utf-8") as out:
+        json.dump(examples, out, indent=2)
+
+    print("\n--- CELLVERSE ML DEMO RESULTS ---")
+    print(f"Records: {len(y)}")
+    print(f"Training / validation / test: {len(training)} / {len(validation)} / {len(test)}")
+    print(f"Source-classification test accuracy: {report['test_accuracy']:.2%}")
+    print(f"Balanced accuracy: {report['test_balanced_accuracy']:.2%}")
+    print(f"Macro F1: {report['test_macro_f1']:.3f}")
+    print("Saved: models/cellverse_source_model.joblib")
+    print("Saved: results/metrics.json")
+    print("Saved: results/active_learning.csv")
+    print("Saved: results/sample_predictions.json")
+    print("Limit:", LIMITATION)
+    return report
+
+
+if __name__ == "__main__":
+    X, y, genes, n_shared = load_records(ROOT)
+    run_model(ROOT, X, y, genes, n_shared)
+
+
+==========================================================================
+FILE: requirements.txt
+==========================================================================
+anndata>=0.10,<0.13
+numpy>=1.26,<3
+pandas>=2.1,<3
+scipy>=1.11,<2
+scikit-learn>=1.4,<2
+joblib>=1.3,<2
+h5py>=3.10,<4
+
+
+==========================================================================
+FILE: README.md
+==========================================================================
+# CellVerse — Complete local project
+A reconstructed, unified version of the earlier CellVerse code. The original CellVerse site cannot be read from another computer's localhost, so this is not a byte-for-byte copy of the latest files on your laptop.
+
+## Start (Windows, VS Code)
+1. Extract this zip into a **new folder**. Keep your old project and notes database as a backup.
+2. Copy the two supplied files into the new `datasets` folder:
+   - `K562_essential_normalized_bulk_01.h5ad`
+   - `rpe1_normalized_bulk_01.h5ad`
+3. Open the extracted CellVerse_Complete folder in VS Code. Open its PowerShell terminal.
+4. Run:
+
+   ```powershell
+   python -m pip install -r requirements.txt
+   python train_crispri_transfer.py
+   python quick_ml.py
+   python app.py
+   ```
+
+   If you already trained the same transfer model using the earlier script, you may copy `crispri_transfer_model.npz` into this folder instead of retraining. Only copy artifacts you created yourself. If you have already run quick_ml.py with the same files, you can copy your own `results/metrics.json` and `results/sample_predictions.json` or regenerate them.
+5. Stop any old process on port 8000. Open exactly `http://127.0.0.1:8000/`. Use the Python server, not Five Server or file://.
+6. Open CRISPRi Simulation Lab, click Load datasets, select a supported target, then Run prediction. The first load reads both H5AD files and may be slow.
+7. To preserve research notes, copy your existing `cellverse.db` if it has the same schema. Keep a backup; do not overwrite the old database.
+
+## Files
+- index.html — existing-style dashboard and all pages.
+- style.css — original pastel and dark theme with new lab styling.
+- script.js — cell library, interactive schematic cell, comparison, cycle, research notes, reports, preferences.
+- research.js — real-data API calls, expression-response galaxy, twins, heatmap, search/filter, evaluation, CSV, source-classification and active learning dashboard.
+- app.py — one local web server and JSON API with SQLite notes. No repeated handler subclasses.
+- crispri_lab.py — dataset processing, matched target grouping, per-feature ridge transfer, held-out evaluation, inference.
+- train_crispri_transfer.py — training entry point.
+- quick_ml.py — optional separate logistic-regression source classifier and simulated active-learning evaluation.
+- assets/ — conceptual animation and poster.
+- requirements.txt — Python dependencies.
+
+## Scientific scope
+The inputs are existing normalized pseudobulk records, not individual cells. Target IDs are parsed from observation names and explicit non-targeting controls are used as a centred reference. The transfer model uses a measured K-562 response to estimate the RPE-1 expression response for matched, held-out perturbation IDs. It does not predict arbitrary new interventions, dose response, molecular pathways, biological timing or clinical outcomes. Observed RPE-1 records are used for evaluation. The response network is a visualization of associations, not direct regulation. The educational video and cell drawings are schematic. Source classification is a distinct task and accuracy is not cancer detection accuracy. The active learning comparison reveals existing source labels, not wet-lab experiments. All new numerical model results are computed from your own dataset or loaded from your own generated results. If data or trained artifacts are missing, the lab displays setup errors, never fabricated results.
+
+Research dataset reference: Replogle et al., Cell (2022), DOI 10.1016/j.cell.2022.05.013.
+
+

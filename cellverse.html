@@ -1,0 +1,424 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>CELLVERSE AI — Virtual Cell Simulator</title>
+    <style>
+      :root {
+        --bg: #030712;
+        --navy: #071024;
+        --panel: rgba(10, 18, 40, 0.82);
+        --border: rgba(56, 189, 248, 0.22);
+        --cyan: #00f0ff;
+        --purple: #a855f7;
+        --green: #10b981;
+        --text: #f1f5f9;
+        --muted: #94a3b8;
+      }
+      * { box-sizing: border-box; margin: 0; padding: 0; }
+      body {
+        font-family: Inter, system-ui, -apple-system, sans-serif;
+        background: radial-gradient(circle at 20% 10%, rgba(0, 240, 255, 0.08), transparent 40%),
+                    radial-gradient(circle at 80% 80%, rgba(168, 85, 247, 0.08), transparent 45%),
+                    var(--bg);
+        color: var(--text);
+        min-height: 100vh;
+        display: flex;
+        flex-direction: column;
+      }
+      header {
+        height: 58px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 0 20px;
+        background: var(--panel);
+        border-bottom: 1px solid var(--border);
+        backdrop-filter: blur(14px);
+      }
+      .logo {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        font-weight: 700;
+        letter-spacing: 0.06em;
+        font-size: 15px;
+      }
+      .logo-dot {
+        width: 12px;
+        height: 12px;
+        border-radius: 50%;
+        background: linear-gradient(135deg, var(--cyan), var(--purple));
+        box-shadow: 0 0 14px var(--cyan);
+      }
+      .badge {
+        font-size: 11px;
+        padding: 4px 10px;
+        border-radius: 999px;
+        border: 1px solid rgba(245, 158, 11, 0.4);
+        background: rgba(245, 158, 11, 0.12);
+        color: #fcd34d;
+      }
+      .layout {
+        flex: 1;
+        display: grid;
+        grid-template-columns: 220px 1fr 300px;
+        gap: 14px;
+        padding: 14px;
+      }
+      @media (max-width: 1024px) {
+        .layout { grid-template-columns: 1fr; }
+      }
+      .panel {
+        background: var(--panel);
+        border: 1px solid var(--border);
+        border-radius: 16px;
+        backdrop-filter: blur(16px);
+        padding: 14px;
+      }
+      .sidebar { display: flex; flex-direction: column; gap: 6px; }
+      .nav-btn {
+        background: transparent;
+        border: 1px solid transparent;
+        color: var(--muted);
+        padding: 10px 12px;
+        border-radius: 10px;
+        text-align: left;
+        cursor: pointer;
+        font-size: 13px;
+        font-weight: 500;
+        transition: all 0.2s ease;
+      }
+      .nav-btn:hover { background: rgba(56, 189, 248, 0.08); color: var(--text); }
+      .nav-btn.active {
+        background: linear-gradient(90deg, rgba(0, 240, 255, 0.18), rgba(168, 85, 247, 0.12));
+        border-color: rgba(0, 240, 255, 0.4);
+        color: #e0f2fe;
+      }
+      .viewport-wrap {
+        position: relative;
+        min-height: 500px;
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+      }
+      #cell-canvas {
+        flex: 1;
+        width: 100%;
+        height: 100%;
+        min-height: 440px;
+        border-radius: 12px;
+        overflow: hidden;
+      }
+      .controls {
+        position: absolute;
+        bottom: 16px;
+        left: 50%;
+        transform: translateX(-50%);
+        display: flex;
+        gap: 8px;
+        background: rgba(3, 7, 18, 0.85);
+        border: 1px solid var(--border);
+        padding: 8px 12px;
+        border-radius: 999px;
+        z-index: 10;
+      }
+      .ctrl-btn {
+        background: rgba(30, 41, 59, 0.8);
+        color: var(--text);
+        border: 1px solid rgba(148, 163, 184, 0.25);
+        padding: 6px 12px;
+        border-radius: 999px;
+        font-size: 12px;
+        cursor: pointer;
+        transition: 0.2s;
+      }
+      .ctrl-btn:hover { border-color: var(--cyan); color: var(--cyan); }
+      .section-title { font-size: 15px; font-weight: 700; margin-bottom: 6px; }
+      .sub { font-size: 12px; color: var(--muted); line-height: 1.5; }
+      .card {
+        margin-top: 12px;
+        padding: 12px;
+        border-radius: 12px;
+        background: rgba(15, 23, 42, 0.7);
+        border: 1px solid rgba(148, 163, 184, 0.16);
+      }
+      .bar-row { margin-top: 8px; }
+      .bar-label { display: flex; justify-content: space-between; font-size: 11px; margin-bottom: 3px; }
+      .bar-track { height: 8px; background: #0f172a; border-radius: 999px; overflow: hidden; }
+      .bar-fill { height: 100%; background: linear-gradient(90deg, var(--cyan), var(--purple)); border-radius: 999px; transition: width 0.4s ease; }
+      select {
+        background: #0f172a;
+        color: var(--text);
+        border: 1px solid var(--border);
+        padding: 6px 10px;
+        border-radius: 8px;
+        font-size: 12px;
+      }
+      /* CSS Fallback Cell */
+      .fallback-cell {
+        width: 240px; height: 240px; border-radius: 50%;
+        border: 2px solid rgba(0,240,255,0.6);
+        background: radial-gradient(circle, rgba(0,240,255,0.12), transparent 70%);
+        display: flex; align-items: center; justify-content: center;
+        position: relative; margin: 60px auto;
+        animation: spin 16s linear infinite;
+      }
+      .fallback-nucleus {
+        width: 76px; height: 76px; border-radius: 50%;
+        background: radial-gradient(circle, #c084fc, #7e22ce);
+        box-shadow: 0 0 28px rgba(168,85,247,0.8);
+      }
+      @keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="logo">
+        <span class="logo-dot"></span>
+        <span>CELLVERSE <span style="color: var(--cyan)">AI</span></span>
+      </div>
+      <span class="badge">Illustrative 3D Cell • Demonstration Data</span>
+    </header>
+
+    <div class="layout">
+      <!-- Left Sidebar -->
+      <aside class="panel sidebar">
+        <button class="nav-btn active" onclick="setView('virtual-cell', this)">Virtual Cell</button>
+        <button class="nav-btn" onclick="setView('dashboard', this)">Dashboard</button>
+        <button class="nav-btn" onclick="setView('gene-explorer', this)">Gene Explorer</button>
+        <button class="nav-btn" onclick="setView('analytics', this)">Analytics</button>
+        <button class="nav-btn" onclick="setView('settings', this)">Settings</button>
+      </aside>
+
+      <!-- Main Section -->
+      <main class="panel viewport-wrap" id="main-panel">
+        <div id="view-virtual-cell" style="display:flex; flex-direction:column; flex:1;">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+            <div>
+              <div class="section-title">Interactive 3D Human Cell</div>
+              <div class="sub">Drag to rotate • Scroll to zoom • Click controls below</div>
+            </div>
+          </div>
+          <div id="cell-canvas"></div>
+          <div class="controls">
+            <button class="ctrl-btn" id="btn-pause" onclick="togglePause()">Pause</button>
+            <button class="ctrl-btn" onclick="resetCamera()">Reset</button>
+            <button class="ctrl-btn" onclick="toggleFullscreen()">Fullscreen</button>
+          </div>
+        </div>
+
+        <div id="view-dashboard" style="display:none;">
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <div>
+              <div class="section-title">Scientific Dashboard (Demo)</div>
+              <div class="sub">Sample gene expression & dataset metrics</div>
+            </div>
+            <select id="dataset-select" onchange="updateDashboard()">
+              <option value="K562">K562 (Demo)</option>
+              <option value="RPE1">RPE1 (Demo)</option>
+            </select>
+          </div>
+          <div class="card" id="dataset-card"></div>
+          <div class="card" id="gene-chart"></div>
+        </div>
+
+        <div id="view-other" style="display:none;">
+          <div class="section-title" id="other-title">Section</div>
+          <p class="sub" id="other-desc"></p>
+        </div>
+      </main>
+
+      <!-- Right Info Panel -->
+      <aside class="panel">
+        <div class="section-title">Cell & Organelle Details</div>
+        <p class="sub">Illustrative procedural 3D model — not a reconstructed experimental cell.</p>
+        <div class="card">
+          <div style="font-weight:600; color:var(--cyan); font-size:13px;">Plasma Membrane</div>
+          <p class="sub" style="margin-top:4px;">Transparent phospholipid bilayer defining cellular boundaries and transport.</p>
+        </div>
+        <div class="card">
+          <div style="font-weight:600; color:#c084fc; font-size:13px;">Nucleus</div>
+          <p class="sub" style="margin-top:4px;">Glowing purple chromatin core housing genomic DNA and transcriptional machinery.</p>
+        </div>
+        <div class="card">
+          <div style="font-weight:600; color:var(--green); font-size:13px;">Mitochondria & Organelles</div>
+          <p class="sub" style="margin-top:4px;">Bioenergetic hubs (green), Golgi stacks (amber), and ribosomes (cyan) suspended in cytosol.</p>
+        </div>
+      </aside>
+    </div>
+
+    <script type="importmap">
+      {
+        "imports": {
+          "three": "https://unpkg.com/three@0.169.0/build/three.module.js",
+          "three/addons/": "https://unpkg.com/three@0.169.0/examples/jsm/"
+        }
+      }
+    </script>
+
+    <script type="module">
+      import * as THREE from 'three';
+      import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+      let paused = false;
+      let camera, controls, scene, renderer, cellGroup;
+
+      const container = document.getElementById('cell-canvas');
+
+      function init3D() {
+        try {
+          scene = new THREE.Scene();
+          camera = new THREE.PerspectiveCamera(45, container.clientWidth / container.clientHeight, 0.1, 100);
+          camera.position.set(0, 0.8, 6.2);
+
+          renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+          renderer.setSize(container.clientWidth, container.clientHeight);
+          renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+          container.appendChild(renderer.domElement);
+
+          controls = new OrbitControls(camera, renderer.domElement);
+          controls.enableDamping = true;
+          controls.minDistance = 3.2;
+          controls.maxDistance = 10;
+
+          scene.add(new THREE.AmbientLight(0xffffff, 0.5));
+          const p1 = new THREE.PointLight(0x00f0ff, 2, 20); p1.position.set(5, 5, 5); scene.add(p1);
+          const p2 = new THREE.PointLight(0xa855f7, 1.5, 20); p2.position.set(-5, -4, -5); scene.add(p2);
+
+          cellGroup = new THREE.Group();
+          scene.add(cellGroup);
+
+          // Transparent Cell Membrane
+          const membrane = new THREE.Mesh(
+            new THREE.SphereGeometry(2.2, 48, 48),
+            new THREE.MeshPhysicalMaterial({
+              color: 0x00f0ff, transparent: true, opacity: 0.22,
+              roughness: 0.15, transmission: 0.5, side: THREE.DoubleSide
+            })
+          );
+          cellGroup.add(membrane);
+
+          // Glowing Purple Nucleus
+          const nucleus = new THREE.Mesh(
+            new THREE.SphereGeometry(0.75, 32, 32),
+            new THREE.MeshStandardMaterial({ color: 0x7e22ce, emissive: 0xa855f7, emissiveIntensity: 0.7 })
+          );
+          cellGroup.add(nucleus);
+
+          // Mitochondria
+          const mitoGeo = new THREE.CapsuleGeometry(0.15, 0.35, 8, 16);
+          const mitoMat = new THREE.MeshStandardMaterial({ color: 0x10b981, emissive: 0x10b981, emissiveIntensity: 0.5 });
+          [[1.2, 0.4, 0.6], [-1.3, -0.3, 0.7], [0.8, -1.0, -0.8], [-0.9, 0.9, -0.7]].forEach(([x, y, z]) => {
+            const m = new THREE.Mesh(mitoGeo, mitoMat);
+            m.position.set(x, y, z);
+            m.rotation.set(x, y, z);
+            cellGroup.add(m);
+          });
+
+          // Ribosomes
+          const riboGeo = new THREE.SphereGeometry(0.06, 12, 12);
+          const riboMat = new THREE.MeshStandardMaterial({ color: 0x38bdf8, emissive: 0x00f0ff, emissiveIntensity: 0.8 });
+          for (let i = 0; i < 16; i++) {
+            const r = new THREE.Mesh(riboGeo, riboMat);
+            r.position.set((Math.random() - 0.5) * 2.8, (Math.random() - 0.5) * 2.8, (Math.random() - 0.5) * 2.8);
+            cellGroup.add(r);
+          }
+
+          // Floating Particles
+          const partGeo = new THREE.BufferGeometry();
+          const pts = [];
+          for (let i = 0; i < 180; i++) {
+            pts.push((Math.random() - 0.5) * 9, (Math.random() - 0.5) * 9, (Math.random() - 0.5) * 9);
+          }
+          partGeo.setAttribute('position', new THREE.Float32BufferAttribute(pts, 3));
+          const particles = new THREE.Points(partGeo, new THREE.PointsMaterial({ color: 0x38bdf8, size: 0.05, transparent: true, opacity: 0.6 }));
+          scene.add(particles);
+
+          window.addEventListener('resize', () => {
+            if (!container.clientWidth) return;
+            camera.aspect = container.clientWidth / container.clientHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(container.clientWidth, container.clientHeight);
+          });
+
+          function animate() {
+            requestAnimationFrame(animate);
+            if (!paused) {
+              cellGroup.rotation.y += 0.003;
+              particles.rotation.y -= 0.0008;
+            }
+            controls.update();
+            renderer.render(scene, camera);
+          }
+          animate();
+        } catch (e) {
+          container.innerHTML = '<div class="fallback-cell"><div class="fallback-nucleus"></div></div><p class="sub" style="text-align:center;">WebGL unavailable — CSS animated cell fallback active.</p>';
+        }
+      }
+
+      init3D();
+
+      window.togglePause = () => {
+        paused = !paused;
+        document.getElementById('btn-pause').textContent = paused ? 'Play' : 'Pause';
+      };
+      window.resetCamera = () => {
+        if (camera && controls) {
+          camera.position.set(0, 0.8, 6.2);
+          controls.target.set(0, 0, 0);
+          controls.update();
+        }
+      };
+      window.toggleFullscreen = () => {
+        const el = document.getElementById('main-panel');
+        if (!document.fullscreenElement) el.requestFullscreen().catch(() => {});
+        else document.exitFullscreen().catch(() => {});
+      };
+    </script>
+
+    <script>
+      const DATA = {
+        K562: {
+          title: 'K562 Erythroleukemia (Demo)',
+          desc: '198,400 cells (mock) • 18,240 genes • Suspension hematopoietic lineage.',
+          genes: [
+            { name: 'MYC', val: 72 }, { name: 'TP53', val: 88 }, { name: 'CDKN1A', val: 64 }, { name: 'BCL2', val: 48 }
+          ]
+        },
+        RPE1: {
+          title: 'RPE1 Retinal Epithelial (Demo)',
+          desc: '164,800 cells (mock) • 17,910 genes • Adherent epithelial lineage.',
+          genes: [
+            { name: 'MYC', val: 58 }, { name: 'TP53', val: 91 }, { name: 'VIM', val: 84 }, { name: 'EGFR', val: 66 }
+          ]
+        }
+      };
+
+      function updateDashboard() {
+        const ds = document.getElementById('dataset-select').value;
+        const d = DATA[ds];
+        document.getElementById('dataset-card').innerHTML = `<div style="font-weight:700;color:var(--cyan);font-size:13px;">${d.title}</div><div class="sub" style="margin-top:4px;">${d.desc}</div>`;
+        document.getElementById('gene-chart').innerHTML = `<div style="font-weight:600;font-size:13px;margin-bottom:6px;">Sample Gene Expression (${ds} Demo)</div>` +
+          d.genes.map(g => `<div class="bar-row"><div class="bar-label"><span>${g.name}</span><span>${g.val}%</span></div><div class="bar-track"><div class="bar-fill" style="width:${g.val}%"></div></div></div>`).join('');
+      }
+      updateDashboard();
+
+      function setView(view, btn) {
+        document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        document.getElementById('view-virtual-cell').style.display = view === 'virtual-cell' ? 'flex' : 'none';
+        document.getElementById('view-dashboard').style.display = view === 'dashboard' ? 'block' : 'none';
+        const other = document.getElementById('view-other');
+        if (view !== 'virtual-cell' && view !== 'dashboard') {
+          other.style.display = 'block';
+          document.getElementById('other-title').textContent = btn.textContent + ' (Demo)';
+          document.getElementById('other-desc').textContent = 'Interactive demonstration module for ' + btn.textContent + '.';
+        } else {
+          other.style.display = 'none';
+        }
+      }
+    </script>
+  </body>
+</html>
