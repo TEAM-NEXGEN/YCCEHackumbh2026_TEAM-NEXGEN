@@ -1,3 +1,4 @@
+import os
 import json
 import sqlite3
 
@@ -20,7 +21,7 @@ BASE_DIR = Path(__file__).resolve().parent
 
 DATABASE = BASE_DIR / "cellverse.db"
 
-PORT = 8000
+PORT = int(os.environ.get("PORT", 8000))
 
 
 # ==============================
@@ -1392,7 +1393,7 @@ if __name__ == "__main__":
 
     server = ThreadingHTTPServer(
 
-        ("127.0.0.1", PORT),
+     ("0.0.0.0" if "PORT" in os.environ else "127.0.0.1", PORT)
 
         CellVerseServer
 
