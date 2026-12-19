@@ -1576,3 +1576,214 @@ if (cvFooter) {
         });
     }
 })();
+
+
+
+/* ===== ML DASHBOARD RESTORE ===== */
+
+cvLoadML = async function () {
+
+    const status = document.getElementById("mlStatus");
+
+    status.textContent = "Loading trained model results...";
+
+    const esc = value => String(value ?? "Not available")
+        .replace(/[&<>"']/g, c => ({
+            "&": "&amp;",
+            "<": "&lt;",
+            ">": "&gt;",
+            '"': "&quot;",
+            "'": "&#39;"
+        })[c]);
+
+    const percent = value =>
+        typeof value === "number"
+            ? (value * 100).toFixed(2) + "%"
+            : "Not available";
+
+    try {
+
+        const response = await fetch("/api/ml/dashboard", {
+            cache: "no-store"
+        });
+
+        const data = await response.json();
+
+        if (!response.ok) {
+            throw new Error(data.error || "Backend error");
+        }
+
+        if (!data.metrics) {
+            throw new Error("Model metrics not found.");
+        }
+
+        cvMLData = data;
+
+        const m = data.metrics;
+
+        /* Accuracy cards */
+
+        document.getElementById("mlStats").innerHTML = `
+            <div class="cv-ml-card">
+                <h3>Test Accuracy</h3>
+                <h1>${percent(m.test_accuracy)}</h1>
+            </div>
+
+            <div class="cv-ml-card">
+                <h3>Balanced Accuracy</h3>
+                <h1>${percent(m.test_balanced_accuracy)}</h1>
+            </div>
+
+            <div class="cv-ml-card">
+                <h3>Macro F1-Score</h3>
+                <h1>${
+                    typeof m.test_macro_f1 === "number"
+                    ? m.test_macro_f1.toFixed(3)
+                    : "Not available"
+                }</h1>
+            </div>
+        `;
+
+        /* Dataset details */
+
+        document.getElementById("mlDatasetInfo").innerHTML = `
+            <p><b>Algorithm:</b> Logistic Regression</p>
+
+            <p><b>Total Records:</b>
+                ${esc(m.records)}</p>
+
+            <p><b>Shared Genes:</b>
+                ${esc(m.shared_features)}</p>
+
+            <p><b>Features Used:</b>
+                ${esc(m.features_used)}</p>
+
+            <p><b>Training Records:</b>
+                ${esc(m.train_records)}</p>
+
+            <p><b>Validation Records:</b>
+                ${esc(m.validation_records)}</p>
+
+            <p><b>Testing Records:</b>
+                ${esc(m.test_records)}</p>
+        `;
+
+        /* Sample predictions */
+
+        const samples = Array.isArray(data.samples)
+            ? data.samples : [];
+
+        cvMLData.samples = samples;
+
+        document.getElementById("mlSample").innerHTML =
+            samples.map((sample, index) => `
+                <option value="${index}">
+                    ${esc(sample.record)}
+                </option>
+            `).join("");
+
+        /* Active learning */
+
+        document.getElementById("mlActiveChart").innerHTML =
+            (m.active_learning || []).map(round => `
+
+                <div class="cv-ml-round">
+
+                    <h3>Round ${esc(round.round)}</h3>
+
+                    <p>Labelled Records:
+                        ${esc(round.labeled_records)}
+                    </p>
+
+                    <p>Active Learning Accuracy:
+                        ${percent(
+                            round.active_validation_balanced_accuracy
+                        )}
+                    </p>
+
+                    <div class="cv-ml-track">
+                        <div class="cv-ml-bar active"
+                            style="width:${
+                                Number.isFinite(round.active_validation_balanced_accuracy)
+                                ? Math.max(0, Math.min(100,
+                                    round.active_validation_balanced_accuracy * 100))
+                                : 0
+                            }%">
+                        </div>
+                    </div>
+
+                    <p>Random Sampling Accuracy:
+                        ${percent(
+                            round.random_validation_balanced_accuracy
+                        )}
+                    </p>
+
+                    <div class="cv-ml-track">
+                        <div class="cv-ml-bar random"
+                            style="width:${
+                                Number.isFinite(round.random_validation_balanced_accuracy)
+                                ? Math.max(0, Math.min(100,
+                                    round.random_validation_balanced_accuracy * 100))
+                                : 0
+                            }%">
+                        </div>
+                    </div>
+
+                </div>
+
+            `).join("") || "No active learning results available.";
+
+        /* Confusion matrix */
+
+        const labels = m.confusion_labels || [];
+        const matrix = m.confusion_matrix || [];
+
+        document.getElementById("mlConfusion").innerHTML = `
+            <thead>
+                <tr>
+                    <th>Actual / Predicted</th>
+
+                    ${labels.map(label =>
+                        `<th>${esc(label)}</th>`
+                    ).join("")}
+
+                </tr>
+            </thead>
+
+            <tbody>
+                ${matrix.map((row, index) => `
+                    <tr>
+
+                        <th>${esc(labels[index])}</th>
+
+                        ${row.map(value =>
+                            `<td>${esc(value)}</td>`
+                        ).join("")}
+
+                    </tr>
+                `).join("")}
+            </tbody>
+        `;
+
+        /* Model limitations */
+
+        document.getElementById("mlLimitations")
+            .textContent = m.limitation ||
+            "Educational source classification model.";
+
+        status.textContent =
+            "Model results loaded successfully!";
+
+        if (samples.length > 0) {
+            cvShowPrediction();
+        }
+
+    } catch (error) {
+
+        status.textContent =
+            "Unable to load model results: " + error.message +
+            " | Check Python server and results folder.";
+
+        console.error(error);
+    }
+};
